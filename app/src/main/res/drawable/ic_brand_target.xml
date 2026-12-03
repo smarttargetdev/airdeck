@@ -1,0 +1,77 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="380"
+    android:viewportHeight="380">
+
+    <!-- Outer red bullseye ring -->
+    <path
+        android:fillColor="#DC263E"
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="2"
+        android:pathData="M190,30 A160,160 0 1,1 189.9,30 Z" />
+
+    <!-- White ring -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="2"
+        android:pathData="M190,65 A125,125 0 1,1 189.9,65 Z" />
+
+    <!-- Middle red ring -->
+    <path
+        android:fillColor="#DC263E"
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="2"
+        android:pathData="M190,100 A90,90 0 1,1 189.9,100 Z" />
+
+    <!-- Inner white ring -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="2"
+        android:pathData="M190,135 A55,55 0 1,1 189.9,135 Z" />
+
+    <!-- Center bullseye -->
+    <path
+        android:fillColor="#DC263E"
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="2"
+        android:pathData="M190,165 A25,25 0 1,1 189.9,165 Z" />
+
+    <!-- Dart shaft & tip hitting center at 45° -->
+    <path
+        android:fillColor="#2C3E50"
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M329.12,46.78 L334.78,52.43 L210.33,176.88 L204.67,171.23 Z" />
+
+    <path
+        android:fillColor="#1A252F"
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M187.70,193.85 L203.96,159.21 L207.50,174.06 L222.35,177.59 Z" />
+
+    <!-- Dart fletching fins -->
+    <path
+        android:fillColor="#E74C3C"
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M303.66,72.23 L313.56,36.88 L319.93,37.58 L316.39,59.50 Z" />
+
+    <path
+        android:fillColor="#E74C3C"
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M309.32,77.89 L344.68,67.99 L343.97,61.63 L322.05,65.16 Z" />
+
+    <path
+        android:fillColor="#2C3E50"
+        android:strokeColor="#1A1A1A"
+        android:strokeWidth="1.5"
+        android:pathData="M331.95,45.61 A4,4 0 1,1 331.90,45.61 Z" />
+</vector>

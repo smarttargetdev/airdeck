@@ -1,0 +1,171 @@
+package br.com.smarttarget.android.airdeck.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.PresentToAll
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.Work
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import br.com.smarttarget.android.airdeck.R
+import br.com.smarttarget.android.airdeck.domain.ControlProfile
+import br.com.smarttarget.android.airdeck.domain.ProfileIconType
+import br.com.smarttarget.android.airdeck.domain.localizedName
+import br.com.smarttarget.android.airdeck.ui.LocalAppLanguage
+import br.com.smarttarget.android.airdeck.ui.appString
+
+@Composable
+fun ProfileSwitcherBar(
+    profiles: List<ControlProfile>,
+    activeProfile: ControlProfile,
+    onSelectProfile: (String) -> Unit,
+    onCreateProfile: () -> Unit,
+    onEditActiveProfile: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val lang = LocalAppLanguage.current
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            profiles.forEach { profile ->
+                val selected = profile.id == activeProfile.id
+                val displayName = profile.localizedName(lang)
+                Surface(
+                    onClick = { onSelectProfile(profile.id) },
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
+                    border = BorderStroke(
+                        1.dp,
+                        if (selected) {
+                            MaterialTheme.colorScheme.secondary
+                        } else {
+                            MaterialTheme.colorScheme.outline
+                        }
+                    ),
+                    modifier = Modifier
+                        .height(38.dp)
+                        .testTag("profile_chip_${profile.id}")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = profileIcon(profile.iconType),
+                            contentDescription = displayName,
+                            tint = if (selected) {
+                                MaterialTheme.colorScheme.secondary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = displayName,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                onClick = onCreateProfile,
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                modifier = Modifier
+                    .height(38.dp)
+                    .testTag("create_profile_button")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = appString(R.string.profile_create_cd),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text(
+                        text = appString(R.string.profile_new),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+
+        IconButton(
+            onClick = onEditActiveProfile,
+            modifier = Modifier
+                .size(38.dp)
+                .minimumInteractiveComponentSize()
+                .testTag("edit_active_profile_button")
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Edit,
+                contentDescription = appString(R.string.profile_edit_active_cd),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+fun profileIcon(type: ProfileIconType): ImageVector = when (type) {
+    ProfileIconType.WORK -> Icons.Rounded.Work
+    ProfileIconType.GAMING -> Icons.Rounded.SportsEsports
+    ProfileIconType.MEDIA -> Icons.Rounded.Tv
+    ProfileIconType.PRESENTATION -> Icons.Rounded.PresentToAll
+    ProfileIconType.CUSTOM -> Icons.Rounded.Tune
+}
