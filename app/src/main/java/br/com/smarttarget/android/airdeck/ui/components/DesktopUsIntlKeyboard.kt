@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,17 +17,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.KeyboardReturn
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -95,15 +100,26 @@ fun DesktopUsIntlKeyboard(
     onToggleCapsLock: () -> Unit,
     onToggleStickyLock: () -> Unit,
     onSendKey: (keyCode: Int, label: String) -> Unit,
+    onAndroidBack: () -> Unit = {},
+    onAndroidHome: () -> Unit = {},
+    onAndroidAppSwitch: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val spaceLabel = appString(R.string.kb_space_label)
     val spaceFeedback = appString(R.string.kb_space_feedback)
     val upArrowCd = appString(R.string.kb_arrow_up_cd)
     val leftArrowCd = appString(R.string.kb_arrow_left_cd)
     val downArrowCd = appString(R.string.kb_arrow_down_cd)
     val rightArrowCd = appString(R.string.kb_arrow_right_cd)
-    val rows = remember(spaceFeedback, upArrowCd, leftArrowCd, downArrowCd, rightArrowCd) {
+    val androidBackLabel = appString(R.string.kb_android_back_label)
+    val androidBackCd = appString(R.string.kb_android_back_cd)
+    val androidHomeLabel = appString(R.string.kb_android_home_label)
+    val androidHomeCd = appString(R.string.kb_android_home_cd)
+    val androidRecentsLabel = appString(R.string.kb_android_recents_label)
+    val androidRecentsCd = appString(R.string.kb_android_recents_cd)
+    val rows = remember(spaceLabel, spaceFeedback, upArrowCd, leftArrowCd, downArrowCd, rightArrowCd) {
         buildUsIntlDesktopRows(
+            spaceLabel = spaceLabel,
             spaceFeedback = spaceFeedback,
             upArrowCd = upArrowCd,
             leftArrowCd = leftArrowCd,
@@ -125,26 +141,41 @@ fun DesktopUsIntlKeyboard(
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            // Compact chassis header strip
+            // Compact chassis header strip with Android navigation controls and modifier LEDs
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Text(
-                        text = "US INTERNATIONAL",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 10.sp
-                        ),
-                        color = MaterialTheme.colorScheme.primary
+                    AndroidNavControlButton(
+                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                        label = androidBackLabel,
+                        contentDescription = androidBackCd,
+                        onClick = onAndroidBack,
+                        modifier = Modifier.testTag("android_nav_back")
+                    )
+                    AndroidNavControlButton(
+                        icon = Icons.Rounded.Home,
+                        label = androidHomeLabel,
+                        contentDescription = androidHomeCd,
+                        onClick = onAndroidHome,
+                        modifier = Modifier.testTag("android_nav_home")
+                    )
+                    AndroidNavControlButton(
+                        icon = Icons.Rounded.ViewCarousel,
+                        label = androidRecentsLabel,
+                        contentDescription = androidRecentsCd,
+                        onClick = onAndroidAppSwitch,
+                        modifier = Modifier.testTag("android_nav_recents")
                     )
                     if (capsLockEnabled) {
                         LedPill(label = "CAPS", color = MaterialTheme.colorScheme.tertiary)
@@ -467,6 +498,46 @@ private fun DesktopKeyCap(
 }
 
 @Composable
+private fun AndroidNavControlButton(
+    icon: ImageVector,
+    label: String,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(6.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = modifier
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(12.dp)
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 9.5.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
 private fun LedPill(label: String, color: Color) {
     Surface(
         shape = RoundedCornerShape(4.dp),
@@ -503,6 +574,7 @@ private fun letterKey(
 )
 
 private fun buildUsIntlDesktopRows(
+    spaceLabel: String,
     spaceFeedback: String,
     upArrowCd: String,
     leftArrowCd: String,
@@ -647,7 +719,7 @@ private fun buildUsIntlDesktopRows(
         DesktopKeySpec(
             weight = 6.15f,
             tag = "desktop_key_space",
-            kind = DesktopKeyKind.Standard(HidConstants.KEY_SPACE, "US International", feedbackLabel = spaceFeedback)
+            kind = DesktopKeyKind.Standard(HidConstants.KEY_SPACE, spaceLabel, feedbackLabel = spaceFeedback)
         ),
         DesktopKeySpec(1.25f, "desktop_key_alt_gr", DesktopKeyKind.ModifierKey(KeyboardModifier.RIGHT_ALT, "AltGr")),
         DesktopKeySpec(1.15f, "desktop_key_ctrl_right", DesktopKeyKind.ModifierKey(KeyboardModifier.CTRL, "Ctrl")),

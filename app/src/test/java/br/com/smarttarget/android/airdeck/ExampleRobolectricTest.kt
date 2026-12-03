@@ -1,6 +1,8 @@
 package br.com.smarttarget.android.airdeck
 
 import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -18,7 +20,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSensor
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w411dp-h891dp")
@@ -36,8 +40,15 @@ class ExampleRobolectricTest {
         assertEquals("br.com.smarttarget.android.airdeck", BuildConfig.APPLICATION_ID)
     }
 
+    private fun registerGyroscopeSensor() {
+        val sensorManager = ApplicationProvider.getApplicationContext<Context>()
+            .getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        Shadows.shadowOf(sensorManager).addSensor(ShadowSensor.newInstance(Sensor.TYPE_GYROSCOPE))
+    }
+
     @Test
     fun `app switches profiles creates custom profile and toggles power saver mode`() {
+        registerGyroscopeSensor()
         composeTestRule.setContent {
             AirDeckTheme {
                 AirDeckApp()
@@ -254,7 +265,24 @@ class ExampleRobolectricTest {
             keyboardBounds.right <= touchpadBounds.left + 1f
         )
 
-        // Interact with US International desktop keys (Caps, AltGr, Q, Space)
+        // Verify "US International" labels are hidden in fullscreen and Android navigation controls are shown
+        composeTestRule.onNodeWithText("US INTERNATIONAL").assertDoesNotExist()
+        composeTestRule.onNodeWithText("US International").assertDoesNotExist()
+        composeTestRule.onNodeWithText("ESPAÇO").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("android_nav_back").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("android_nav_home").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("android_nav_recents").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Voltar no Android").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Tela inicial do Android").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Alternar aplicativo no Android").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("android_nav_back").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("android_nav_home").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("android_nav_recents").performClick()
+        composeTestRule.waitForIdle()
+
+        // Interact with fullscreen desktop keys (Caps, AltGr, Q, Space)
         composeTestRule.onNodeWithTag("desktop_key_esc").assertIsDisplayed()
         composeTestRule.onNodeWithTag("desktop_key_caps").performClick()
         composeTestRule.waitForIdle()
@@ -308,5 +336,22 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("splash_screen").assertDoesNotExist()
         composeTestRule.onNodeWithTag("mode_trackpad").assertIsDisplayed()
+    }
+
+    @Test
+    fun `hides air button when gyroscope is unavailable`() {
+        composeTestRule.setContent {
+            AirDeckTheme {
+                AirDeckApp()
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("mode_trackpad").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("mode_media").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("mode_pc_desktop").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("toggle_keyboard_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("mode_air").assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription("Air").assertDoesNotExist()
     }
 }

@@ -241,8 +241,13 @@ class RemoteControlViewModel(
     // --- Navigation & Mode Control ---
 
     fun setControlMode(mode: ControlMode) {
-        _controlMode.value = mode
-        if (mode != ControlMode.AIR_MOUSE) {
+        val effectiveMode = if (mode == ControlMode.AIR_MOUSE && !airMouseManager.isAvailable) {
+            ControlMode.TRACKPAD
+        } else {
+            mode
+        }
+        _controlMode.value = effectiveMode
+        if (effectiveMode != ControlMode.AIR_MOUSE) {
             _isAirMouseStreaming.value = false
             airMouseManager.stop()
         }

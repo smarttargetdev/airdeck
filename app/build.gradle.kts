@@ -12,11 +12,26 @@ android {
   namespace = "br.com.smarttarget.android.airdeck"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
+  val versionPropsText =
+      providers
+          .fileContents(rootProject.layout.projectDirectory.file("version.properties"))
+          .asText
+          .orElse("BUILD_NUMBER=1")
+          .get()
+  val currentBuildNumber =
+      versionPropsText
+          .lineSequence()
+          .firstOrNull { it.trim().startsWith("BUILD_NUMBER=") }
+          ?.substringAfter("=")
+          ?.trim()
+          ?.toIntOrNull()
+          ?: 1
+
   defaultConfig {
     applicationId = "br.com.smarttarget.android.airdeck"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
+    versionCode = currentBuildNumber
     versionName = "1.0.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -144,9 +159,28 @@ dependencies {
   // "ksp"(libs.moshi.kotlin.codegen)
 }
 
+abstract class IncrementBuildNumberTask : DefaultTask() {
+  @get:Input abstract val nextBuildNumber: Property<Int>
+  @get:Internal abstract val versionFile: RegularFileProperty
+
+  @TaskAction
+  fun run() {
+    versionFile.get().asFile.writeText("BUILD_NUMBER=${nextBuildNumber.get()}\n")
+  }
+}
+
 run {
   val distVersionName = android.defaultConfig.versionName ?: "1.0.0"
+  val currentBuildNumber = android.defaultConfig.versionCode ?: 1
   val distributionDir = rootProject.layout.projectDirectory.dir("distribution")
+  val versionPropsFile = rootProject.layout.projectDirectory.file("version.properties")
+
+  val incrementBuildNumber =
+      tasks.register<IncrementBuildNumberTask>("incrementBuildNumber") {
+        nextBuildNumber.set(currentBuildNumber + 1)
+        versionFile.set(versionPropsFile)
+        outputs.upToDateWhen { false }
+      }
 
   val copyDebugDistributionApk =
       tasks.register<Copy>("copyDebugDistributionApk") {
@@ -168,9 +202,9 @@ run {
 
   tasks.configureEach {
     if (name == "assembleDebug") {
-      finalizedBy(copyDebugDistributionApk)
+      finalizedBy(copyDebugDistributionApk, incrementBuildNumber)
     } else if (name == "assembleRelease") {
-      finalizedBy(copyReleaseDistributionApk)
+      finalizedBy(copyReleaseDistributionApk, incrementBuildNumber)
     }
   }
 }

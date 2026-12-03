@@ -109,6 +109,8 @@ import br.com.smarttarget.android.airdeck.domain.AppLanguage
 import br.com.smarttarget.android.airdeck.domain.ReconnectionState
 import br.com.smarttarget.android.airdeck.domain.localizedName
 import br.com.smarttarget.android.airdeck.hid.HidConnectionState
+import br.com.smarttarget.android.airdeck.hid.HidConstants
+import br.com.smarttarget.android.airdeck.hid.ShortcutPreset
 import br.com.smarttarget.android.airdeck.service.BluetoothConnectionManagerService
 import br.com.smarttarget.android.airdeck.ui.ControlMode
 import br.com.smarttarget.android.airdeck.ui.ControllerViewModelFactory
@@ -480,6 +482,7 @@ fun AirDeckScreen(
                             desktopLayoutActive = uiState.desktopLayoutActive,
                             keyboardOpen = uiState.keyboardMode != KeyboardPanelMode.HIDDEN,
                             isExpandedLayout = isExpandedPortrait,
+                            isAirMouseAvailable = uiState.isAirMouseAvailable,
                             onSelectMode = remoteViewModel::setControlMode,
                             onToggleDesktopLayout = remoteViewModel::toggleDesktopLayout,
                             onToggleKeyboard = {
@@ -646,6 +649,7 @@ fun AirDeckScreen(
                 activeProfile = uiState.activeProfile,
                 powerSaverMode = uiState.powerSaverMode,
                 selectedLanguage = uiState.appLanguage,
+                isAirMouseAvailable = uiState.isAirMouseAvailable,
                 onDismiss = { remoteViewModel.setSettingsSheetVisible(false) },
                 onLanguageChange = remoteViewModel::setAppLanguage,
                 onPowerSaverChange = remoteViewModel::setPowerSaverMode,
@@ -728,6 +732,7 @@ fun AirDeckScreen(
                 initialProfile = profileToEdit,
                 isExistingProfile = isExisting,
                 canDelete = uiState.profiles.size > 1,
+                isAirMouseAvailable = uiState.isAirMouseAvailable,
                 onDismiss = remoteViewModel::closeProfileEditor,
                 onSave = remoteViewModel::saveProfile,
                 onDuplicate = remoteViewModel::duplicateProfile,
@@ -755,6 +760,9 @@ private fun LandscapeDesktopWorkspace(
 ) {
     val ecoEnabledFeedback = appString(R.string.feedback_eco_enabled)
     val ecoDisabledFeedback = appString(R.string.feedback_eco_disabled)
+    val androidBackLabel = appString(R.string.kb_android_back_label)
+    val androidHomeLabel = appString(R.string.kb_android_home_label)
+    val androidRecentsLabel = appString(R.string.kb_android_recents_label)
 
     Column(
         modifier = modifier
@@ -815,6 +823,25 @@ private fun LandscapeDesktopWorkspace(
                     },
                     onSendKey = { code, label ->
                         inputViewModel.onKeyboardEvent(KeyboardInputEvent.SpecialKeyPressed(code, label))
+                    },
+                    onAndroidBack = {
+                        inputViewModel.onConsumerMediaAction(HidConstants.CONSUMER_AC_BACK, androidBackLabel)
+                    },
+                    onAndroidHome = {
+                        inputViewModel.onConsumerMediaAction(HidConstants.CONSUMER_AC_HOME, androidHomeLabel)
+                    },
+                    onAndroidAppSwitch = {
+                        inputViewModel.onKeyboardEvent(
+                            KeyboardInputEvent.ShortcutTriggered(
+                                ShortcutPreset(
+                                    id = "android_app_switch",
+                                    title = androidRecentsLabel,
+                                    badge = androidRecentsLabel,
+                                    modifiers = HidConstants.MOD_LEFT_ALT,
+                                    keyCode = HidConstants.KEY_TAB
+                                )
+                            )
+                        )
                     },
                     modifier = Modifier.fillMaxSize()
                 )
@@ -1035,10 +1062,14 @@ private fun LandscapeDesktopToolbar(
             }
         }
 
-        listOf(
+        listOfNotNull(
             Triple(ControlMode.TRACKPAD, Icons.Rounded.Mouse, appString(R.string.mode_mouse)),
             Triple(ControlMode.MEDIA_REMOTE, Icons.Rounded.SettingsRemote, appString(R.string.mode_media)),
-            Triple(ControlMode.AIR_MOUSE, Icons.Rounded.Sensors, appString(R.string.mode_air))
+            if (uiState.isAirMouseAvailable) {
+                Triple(ControlMode.AIR_MOUSE, Icons.Rounded.Sensors, appString(R.string.mode_air))
+            } else {
+                null
+            }
         ).forEach { (mode, icon, label) ->
             val selected = uiState.controlMode == mode
             Surface(
@@ -1367,6 +1398,7 @@ private fun ModeSwitcherBar(
     desktopLayoutActive: Boolean,
     keyboardOpen: Boolean,
     isExpandedLayout: Boolean,
+    isAirMouseAvailable: Boolean,
     onSelectMode: (ControlMode) -> Unit,
     onToggleDesktopLayout: () -> Unit,
     onToggleKeyboard: () -> Unit
@@ -1398,15 +1430,17 @@ private fun ModeSwitcherBar(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        Box(modifier = Modifier.weight(1f)) {
-            ModeChip(
-                icon = Icons.Rounded.Sensors,
-                label = appString(R.string.mode_air),
-                selected = !desktopLayoutActive && activeMode == ControlMode.AIR_MOUSE,
-                onClick = { onSelectMode(ControlMode.AIR_MOUSE) },
-                buttonTag = "mode_air",
-                modifier = Modifier.fillMaxWidth()
-            )
+        if (isAirMouseAvailable) {
+            Box(modifier = Modifier.weight(1f)) {
+                ModeChip(
+                    icon = Icons.Rounded.Sensors,
+                    label = appString(R.string.mode_air),
+                    selected = !desktopLayoutActive && activeMode == ControlMode.AIR_MOUSE,
+                    onClick = { onSelectMode(ControlMode.AIR_MOUSE) },
+                    buttonTag = "mode_air",
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
         Box(modifier = Modifier.weight(1f)) {
             ModeChip(

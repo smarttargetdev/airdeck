@@ -210,6 +210,12 @@
     <string name="kb_arrow_right_cd">Right arrow</string>
     <string name="kb_space_label">SPACE</string>
     <string name="kb_space_feedback">Space</string>
+    <string name="kb_android_back_label">Back</string>
+    <string name="kb_android_back_cd">Android Back</string>
+    <string name="kb_android_home_label">Home</string>
+    <string name="kb_android_home_cd">Android Home</string>
+    <string name="kb_android_recents_label">Switch app</string>
+    <string name="kb_android_recents_cd">Android App Switcher</string>
 
     <string name="mermaid_header_format">Mermaid · %1$s</string>
     <string name="mermaid_zoom_out_cd">Zoom out diagram</string>

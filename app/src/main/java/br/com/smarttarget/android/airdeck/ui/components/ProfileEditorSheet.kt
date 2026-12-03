@@ -62,6 +62,7 @@ fun ProfileEditorSheet(
     initialProfile: ControlProfile,
     isExistingProfile: Boolean,
     canDelete: Boolean,
+    isAirMouseAvailable: Boolean = true,
     onDismiss: () -> Unit,
     onSave: (ControlProfile) -> Unit,
     onDuplicate: (String) -> Unit,
@@ -208,7 +209,9 @@ fun ProfileEditorSheet(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        ControlMode.entries.forEach { mode ->
+                        ControlMode.entries
+                            .filter { it != ControlMode.AIR_MOUSE || isAirMouseAvailable || draft.defaultControlMode == ControlMode.AIR_MOUSE }
+                            .forEach { mode ->
                             val selected = draft.defaultControlMode == mode
                             Surface(
                                 onClick = { draft = draft.copy(defaultControlMode = mode) },

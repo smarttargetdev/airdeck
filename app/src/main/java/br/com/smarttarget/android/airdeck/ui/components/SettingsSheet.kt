@@ -60,6 +60,7 @@ fun SettingsSheet(
     activeProfile: ControlProfile,
     powerSaverMode: Boolean,
     selectedLanguage: AppLanguage = AppLanguage.PT_BR,
+    isAirMouseAvailable: Boolean = true,
     onDismiss: () -> Unit,
     onLanguageChange: (AppLanguage) -> Unit = {},
     onPowerSaverChange: (Boolean) -> Unit,
@@ -301,13 +302,15 @@ fun SettingsSheet(
                         onValueChange = onScrollSensitivityChange,
                         tag = "slider_scroll_sensitivity"
                     )
-                    SliderSettingRow(
-                        label = appString(R.string.settings_air_sensitivity),
-                        value = activeProfile.airMouseSensitivity,
-                        valueRange = 0.5f..3.0f,
-                        onValueChange = onAirMouseSensitivityChange,
-                        tag = "slider_air_sensitivity"
-                    )
+                    if (isAirMouseAvailable) {
+                        SliderSettingRow(
+                            label = appString(R.string.settings_air_sensitivity),
+                            value = activeProfile.airMouseSensitivity,
+                            valueRange = 0.5f..3.0f,
+                            onValueChange = onAirMouseSensitivityChange,
+                            tag = "slider_air_sensitivity"
+                        )
+                    }
                 }
             }
 
