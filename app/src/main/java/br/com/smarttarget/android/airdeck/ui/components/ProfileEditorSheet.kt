@@ -3,7 +3,10 @@ package br.com.smarttarget.android.airdeck.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,7 +46,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import br.com.smarttarget.android.airdeck.R
 import br.com.smarttarget.android.airdeck.domain.ControlProfile
 import br.com.smarttarget.android.airdeck.domain.ProfileIconType
@@ -56,7 +62,7 @@ import br.com.smarttarget.android.airdeck.ui.LocalAppLanguage
 import br.com.smarttarget.android.airdeck.ui.appString
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ProfileEditorSheet(
     initialProfile: ControlProfile,
@@ -142,6 +148,79 @@ fun ProfileEditorSheet(
                     .fillMaxWidth()
                     .testTag("profile_name_input")
             )
+
+            Text(
+                text = appString(R.string.profile_editor_emoji_icon),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("profile_emoji_picker"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val defaultSelected = draft.iconEmoji.isBlank()
+                Surface(
+                    onClick = { draft = draft.copy(iconEmoji = "") },
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (defaultSelected) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainer
+                    },
+                    border = BorderStroke(
+                        1.dp,
+                        if (defaultSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                    ),
+                    modifier = Modifier
+                        .size(44.dp)
+                        .testTag("profile_emoji_default")
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = profileIcon(draft.iconType),
+                            contentDescription = appString(R.string.profile_editor_emoji_default_cd),
+                            tint = if (defaultSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                ProfilePresets.availableProfileEmojis.forEachIndexed { index, emoji ->
+                    val selected = draft.iconEmoji == emoji
+                    Surface(
+                        onClick = { draft = draft.copy(iconEmoji = emoji) },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainer
+                        },
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                        ),
+                        modifier = Modifier
+                            .size(44.dp)
+                            .testTag("profile_emoji_$index")
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = emoji,
+                                fontSize = 20.sp,
+                                modifier = Modifier.semantics {
+                                    contentDescription = emoji
+                                }
+                            )
+                        }
+                    }
+                }
+            }
 
             Text(
                 text = appString(R.string.profile_editor_category),

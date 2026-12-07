@@ -82,7 +82,7 @@
     <string name="about_close_cd">Fechar Sobre</string>
     <string name="about_wordmark_landscape_cd">Smart Target (title1.svg paisagem)</string>
     <string name="about_wordmark_portrait_cd">Smart Target (title2.svg retrato)</string>
-    <string name="about_product_title">Air Deck – Virtual Hardware</string>
+    <string name="about_product_title">Air Deck – Teclado e Mouse Virtual</string>
     <string name="about_developed_by">Desenvolvido por Smart Target</string>
     <string name="about_description">Transforma seu smartphone Android em um periférico Bluetooth HID nativo (Mouse/Trackpad multi-toque, Teclado Híbrido ABNT2/US International, Modo Desktop em tela cheia, Mídia &amp; TV e Air Mouse).</string>
     <string name="about_package_format">Pacote: %1$s</string>
@@ -138,6 +138,8 @@
     <string name="profile_editor_duplicate_cd">Duplicar perfil</string>
     <string name="profile_editor_delete_cd">Excluir perfil</string>
     <string name="profile_editor_name_label">Nome do perfil</string>
+    <string name="profile_editor_emoji_icon">Ícone do Perfil (Emoji)</string>
+    <string name="profile_editor_emoji_default_cd">Ícone padrão da categoria</string>
     <string name="profile_editor_category">Categoria</string>
     <string name="profile_editor_mode_keyboard">Modo Inicial &amp; Teclado</string>
     <string name="profile_editor_gestures_mouse">Gestos &amp; Botões de Mouse</string>
@@ -160,8 +162,10 @@
 
     <string name="trackpad_hint_drag_locked">Arraste travado — toque para soltar</string>
     <string name="trackpad_hint_eco">Modo ECO ativo • Animações e brilhos desativados</string>
-    <string name="trackpad_hint_two_finger_right">1 dedo: mover / clicar  •  2 dedos: rolar, pinça ou dir.</string>
-    <string name="trackpad_hint_standard">1 dedo: mover / clicar  •  2 dedos: rolar ou pinça</string>
+    <string name="trackpad_hint_line_one">1 dedo: mover ou clicar</string>
+    <string name="trackpad_hint_line_two">2 dedos: rolar ou ampliar</string>
+    <string name="trackpad_hint_two_finger_right">1 dedo: mover ou clicar\n2 dedos: rolar ou ampliar</string>
+    <string name="trackpad_hint_standard">1 dedo: mover ou clicar\n2 dedos: rolar ou ampliar</string>
     <string name="mouse_left_tooltip">Botão Esquerdo</string>
     <string name="mouse_left_swapped_tooltip">Botão Esquerdo (Direito)</string>
     <string name="mouse_middle_tooltip">Botão do Meio (Scroll)</string>
@@ -216,6 +220,9 @@
     <string name="kb_android_home_cd">Tela inicial do Android</string>
     <string name="kb_android_recents_label">Alternar app</string>
     <string name="kb_android_recents_cd">Alternar aplicativo no Android</string>
+    <string name="kb_layout_abnt2_short">ABNT2</string>
+    <string name="kb_layout_us_short">US</string>
+    <string name="kb_layout_toggle_cd">Alternar layout do teclado</string>
 
     <string name="mermaid_header_format">Mermaid · %1$s</string>
     <string name="mermaid_zoom_out_cd">Reduzir zoom do diagrama</string>
@@ -223,7 +230,7 @@
     <string name="mermaid_visual">Visual</string>
     <string name="mermaid_code">Código</string>
 
-    <string name="splash_tagline">Virtual Hardware</string>
+    <string name="splash_tagline">Teclado e Mouse Virtual</string>
 
     <string name="service_channel_name">Conexão Bluetooth HID</string>
     <string name="service_channel_desc">Mantém o controle Bluetooth HID e o pareamento ativos para o Air Deck.</string>

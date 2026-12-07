@@ -16,23 +16,26 @@ android {
       providers
           .fileContents(rootProject.layout.projectDirectory.file("version.properties"))
           .asText
-          .orElse("BUILD_NUMBER=1")
+          .orElse("RELEASE=1\nREVISION=0\nBUILD=1")
           .get()
-  val currentBuildNumber =
+  val versionPropsMap =
       versionPropsText
           .lineSequence()
-          .firstOrNull { it.trim().startsWith("BUILD_NUMBER=") }
-          ?.substringAfter("=")
-          ?.trim()
-          ?.toIntOrNull()
-          ?: 1
+          .map { it.trim() }
+          .filter { it.isNotEmpty() && !it.startsWith("#") && it.contains("=") }
+          .associate { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
+  val currentRelease = versionPropsMap["RELEASE"]?.toIntOrNull() ?: 1
+  val currentRevision = versionPropsMap["REVISION"]?.toIntOrNull() ?: 0
+  val currentBuildNumber =
+      (versionPropsMap["BUILD"] ?: versionPropsMap["BUILD_NUMBER"])?.toIntOrNull() ?: 1
+  val currentVersionName = "$currentRelease.$currentRevision.$currentBuildNumber"
 
   defaultConfig {
     applicationId = "br.com.smarttarget.android.airdeck"
     minSdk = 24
     targetSdk = 36
     versionCode = currentBuildNumber
-    versionName = "1.0.0"
+    versionName = currentVersionName
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -160,25 +163,83 @@ dependencies {
 }
 
 abstract class IncrementBuildNumberTask : DefaultTask() {
+  @get:Input abstract val releaseNumber: Property<Int>
+  @get:Input abstract val revisionNumber: Property<Int>
   @get:Input abstract val nextBuildNumber: Property<Int>
   @get:Internal abstract val versionFile: RegularFileProperty
+  @get:Internal abstract val manifestFile: RegularFileProperty
 
   @TaskAction
   fun run() {
-    versionFile.get().asFile.writeText("BUILD_NUMBER=${nextBuildNumber.get()}\n")
+    val release = releaseNumber.get()
+    val revision = revisionNumber.get()
+    val nextBuild = nextBuildNumber.get()
+    val nextVersionName = "$release.$revision.$nextBuild"
+
+    versionFile.get().asFile.writeText(
+        "RELEASE=$release\nREVISION=$revision\nBUILD=$nextBuild\n"
+    )
+
+    val manifest = manifestFile.get().asFile
+    if (manifest.exists()) {
+      val content = manifest.readText()
+      var updated = content
+      val versionCodeRegex = Regex("""android:versionCode="[^"]*"""")
+      val versionNameRegex = Regex("""android:versionName="[^"]*"""")
+      updated =
+          if (versionCodeRegex.containsMatchIn(updated)) {
+            versionCodeRegex.replace(updated, """android:versionCode="$nextBuild"""")
+          } else {
+            updated.replaceFirst(
+                """xmlns:tools="http://schemas.android.com/tools"""",
+                """xmlns:tools="http://schemas.android.com/tools"\n    android:versionCode="$nextBuild""""
+            )
+          }
+      updated =
+          if (versionNameRegex.containsMatchIn(updated)) {
+            versionNameRegex.replace(updated, """android:versionName="$nextVersionName"""")
+          } else {
+            updated.replaceFirst(
+                """android:versionCode="$nextBuild"""",
+                """android:versionCode="$nextBuild"\n    android:versionName="$nextVersionName""""
+            )
+          }
+      if (updated != content) {
+        manifest.writeText(updated)
+      }
+    }
   }
 }
 
 run {
-  val distVersionName = android.defaultConfig.versionName ?: "1.0.0"
+  val distVersionName = android.defaultConfig.versionName ?: "1.0.1"
   val currentBuildNumber = android.defaultConfig.versionCode ?: 1
+  val versionPropsText =
+      providers
+          .fileContents(rootProject.layout.projectDirectory.file("version.properties"))
+          .asText
+          .orElse("RELEASE=1\nREVISION=0\nBUILD=1")
+          .get()
+  val versionPropsMap =
+      versionPropsText
+          .lineSequence()
+          .map { it.trim() }
+          .filter { it.isNotEmpty() && !it.startsWith("#") && it.contains("=") }
+          .associate { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
+  val currentRelease = versionPropsMap["RELEASE"]?.toIntOrNull() ?: 1
+  val currentRevision = versionPropsMap["REVISION"]?.toIntOrNull() ?: 0
+
   val distributionDir = rootProject.layout.projectDirectory.dir("distribution")
   val versionPropsFile = rootProject.layout.projectDirectory.file("version.properties")
+  val androidManifestFile = layout.projectDirectory.file("src/main/AndroidManifest.xml")
 
   val incrementBuildNumber =
       tasks.register<IncrementBuildNumberTask>("incrementBuildNumber") {
+        releaseNumber.set(currentRelease)
+        revisionNumber.set(currentRevision)
         nextBuildNumber.set(currentBuildNumber + 1)
         versionFile.set(versionPropsFile)
+        manifestFile.set(androidManifestFile)
         outputs.upToDateWhen { false }
       }
 

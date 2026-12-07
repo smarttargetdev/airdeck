@@ -20,12 +20,14 @@ object BrandAssets {
     const val ASSET_TARGET_SVG = "file:///android_asset/brand/target.svg"
     const val ASSET_TITLE1_SVG = "file:///android_asset/brand/title1.svg"
     const val ASSET_TITLE2_SVG = "file:///android_asset/brand/title2.svg"
+    const val ASSET_AIRDECK_SVG = "file:///android_asset/brand/airdeck.svg"
     const val ASSET_FLAG_BR_SVG = "file:///android_asset/flags/BR.svg"
     const val ASSET_FLAG_US_SVG = "file:///android_asset/flags/US.svg"
 
     const val REMOTE_TARGET_URL = "https://assets.smarttarget.com.br/brand/target.svg"
     const val REMOTE_TITLE1_URL = "https://assets.smarttarget.com.br/brand/title1.svg"
     const val REMOTE_TITLE2_URL = "https://assets.smarttarget.com.br/brand/title2.svg"
+    const val REMOTE_AIRDECK_URL = "https://assets.smarttarget.com.br/brand/airdeck.svg"
     const val REMOTE_FLAG_BR_URL = "https://assets.smarttarget.com.br/flags/BR.svg"
     const val REMOTE_FLAG_US_URL = "https://assets.smarttarget.com.br/flags/US.svg"
 
@@ -35,6 +37,7 @@ object BrandAssets {
             normalized.endsWith("/brand/target.svg") || normalized == ASSET_TARGET_SVG.lowercase() -> ASSET_TARGET_SVG
             normalized.endsWith("/brand/title1.svg") || normalized == ASSET_TITLE1_SVG.lowercase() -> ASSET_TITLE1_SVG
             normalized.endsWith("/brand/title2.svg") || normalized == ASSET_TITLE2_SVG.lowercase() -> ASSET_TITLE2_SVG
+            normalized.endsWith("/brand/airdeck.svg") || normalized == ASSET_AIRDECK_SVG.lowercase() -> ASSET_AIRDECK_SVG
             normalized.endsWith("/flags/br.svg") || normalized == ASSET_FLAG_BR_SVG.lowercase() -> ASSET_FLAG_BR_SVG
             normalized.endsWith("/flags/us.svg") || normalized == ASSET_FLAG_US_SVG.lowercase() -> ASSET_FLAG_US_SVG
             else -> urlOrPath

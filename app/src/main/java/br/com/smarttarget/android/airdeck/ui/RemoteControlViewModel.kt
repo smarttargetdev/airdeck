@@ -111,6 +111,8 @@ class RemoteControlViewModel(
     val airMouseDeltas: SharedFlow<Pair<Float, Float>> = _airMouseDeltas.asSharedFlow()
 
     private var latestPrefs = AppPreferencesState()
+    private val _localPrefsOverride = MutableStateFlow<AppPreferencesState?>(null)
+    private var pendingPrefsSaves = 0
 
     private val airMouseManager = AirMouseSensorManager(
         context = application,
@@ -154,11 +156,18 @@ class RemoteControlViewModel(
         )
     }
 
+    private val resolvedPrefsFlow = combine(
+        settingsStore.stateFlow,
+        _localPrefsOverride
+    ) { stored, override ->
+        override ?: stored
+    }
+
     val uiState: StateFlow<RemoteUiState> = combine(
         hidTransport.connectionState,
         hidTransport.discoveryState,
         hidTransport.packetStats,
-        settingsStore.stateFlow,
+        resolvedPrefsFlow,
         uiFlagsFlow
     ) { conn, discovery, stats, prefs, flags ->
         latestPrefs = prefs
@@ -298,29 +307,51 @@ class RemoteControlViewModel(
         _showAboutSheet.value = visible
     }
 
+    private fun launchOptimisticPrefsUpdate(
+        nextPrefs: AppPreferencesState,
+        persist: suspend () -> Unit
+    ) {
+        latestPrefs = nextPrefs
+        _localPrefsOverride.value = nextPrefs
+        pendingPrefsSaves += 1
+        viewModelScope.launch {
+            try {
+                persist()
+            } finally {
+                pendingPrefsSaves = (pendingPrefsSaves - 1).coerceAtLeast(0)
+                if (pendingPrefsSaves == 0) {
+                    _localPrefsOverride.value = null
+                }
+            }
+        }
+    }
+
     // --- Power Saver Mode & App Language ---
 
     fun setPowerSaverMode(enabled: Boolean) {
-        viewModelScope.launch {
-            settingsStore.setPowerSaverMode(enabled)
-        }
+        launchOptimisticPrefsUpdate(
+            nextPrefs = latestPrefs.copy(powerSaverMode = enabled),
+            persist = { settingsStore.setPowerSaverMode(enabled) }
+        )
         hidTransport.setPowerSaverMode(enabled)
         airMouseManager.setPowerSaverMode(enabled)
     }
 
     fun setAppLanguage(language: AppLanguage) {
-        viewModelScope.launch {
-            settingsStore.setAppLanguage(language)
-        }
+        launchOptimisticPrefsUpdate(
+            nextPrefs = latestPrefs.copy(appLanguage = language),
+            persist = { settingsStore.setAppLanguage(language) }
+        )
     }
 
     // --- Control Profiles Management ---
 
     fun selectProfile(profileId: String) {
         val target = latestPrefs.profiles.firstOrNull { it.id == profileId } ?: return
-        viewModelScope.launch {
-            settingsStore.setActiveProfileId(profileId)
-        }
+        launchOptimisticPrefsUpdate(
+            nextPrefs = latestPrefs.copy(activeProfileId = profileId),
+            persist = { settingsStore.setActiveProfileId(profileId) }
+        )
         setControlMode(target.defaultControlMode)
     }
 
@@ -328,7 +359,8 @@ class RemoteControlViewModel(
         val base = latestPrefs.activeProfile
         _editingProfile.value = base.copy(
             id = "profile_${System.currentTimeMillis()}",
-            name = LocalizedDomainText.newProfileName(latestPrefs.appLanguage)
+            name = LocalizedDomainText.newProfileName(latestPrefs.appLanguage),
+            iconEmoji = ""
         )
     }
 
@@ -346,9 +378,13 @@ class RemoteControlViewModel(
             candidate = profile,
             fallbackName = LocalizedDomainText.customProfileFallbackName(latestPrefs.appLanguage)
         )
-        viewModelScope.launch {
-            settingsStore.saveProfiles(result.profiles, result.activeProfileId)
-        }
+        launchOptimisticPrefsUpdate(
+            nextPrefs = latestPrefs.copy(
+                profiles = result.profiles,
+                activeProfileId = result.activeProfileId
+            ),
+            persist = { settingsStore.saveProfiles(result.profiles, result.activeProfileId) }
+        )
         setControlMode(profile.defaultControlMode)
         _editingProfile.value = null
     }
@@ -359,9 +395,13 @@ class RemoteControlViewModel(
             profileId = profileId,
             currentActiveId = latestPrefs.activeProfileId
         )
-        viewModelScope.launch {
-            settingsStore.saveProfiles(result.profiles, result.activeProfileId)
-        }
+        launchOptimisticPrefsUpdate(
+            nextPrefs = latestPrefs.copy(
+                profiles = result.profiles,
+                activeProfileId = result.activeProfileId
+            ),
+            persist = { settingsStore.saveProfiles(result.profiles, result.activeProfileId) }
+        )
         _editingProfile.value = null
     }
 
@@ -372,9 +412,13 @@ class RemoteControlViewModel(
             newId = "profile_${System.currentTimeMillis()}",
             copySuffix = LocalizedDomainText.profileCopySuffix(latestPrefs.appLanguage)
         )
-        viewModelScope.launch {
-            settingsStore.saveProfiles(result.profiles, result.activeProfileId)
-        }
+        launchOptimisticPrefsUpdate(
+            nextPrefs = latestPrefs.copy(
+                profiles = result.profiles,
+                activeProfileId = result.activeProfileId
+            ),
+            persist = { settingsStore.saveProfiles(result.profiles, result.activeProfileId) }
+        )
     }
 
     // --- Air Mouse Sensor Streaming ---
@@ -402,9 +446,13 @@ class RemoteControlViewModel(
     private fun mutateActiveProfile(transform: (ControlProfile) -> ControlProfile) {
         val updated = transform(latestPrefs.activeProfile)
         val result = ProfileOperations.upsertProfile(latestPrefs.profiles, updated)
-        viewModelScope.launch {
-            settingsStore.saveProfiles(result.profiles, result.activeProfileId)
-        }
+        launchOptimisticPrefsUpdate(
+            nextPrefs = latestPrefs.copy(
+                profiles = result.profiles,
+                activeProfileId = result.activeProfileId
+            ),
+            persist = { settingsStore.saveProfiles(result.profiles, result.activeProfileId) }
+        )
     }
 
     fun updatePointerSensitivity(value: Float) = mutateActiveProfile { it.copy(pointerSensitivity = value) }

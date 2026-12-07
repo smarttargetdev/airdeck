@@ -1,4 +1,4 @@
-# Air Deck – Virtual Hardware
+# Air Deck – Virtual Keyboard and Mouse
 
 > **Application:** `Air Deck`  
 > **Package Namespace & Application ID:** `br.com.smarttarget.android.airdeck`  
@@ -9,9 +9,9 @@
 
 ## About
 
-![Smart Target Logo](https://assets.smarttarget.com.br/brand/target.svg) ![Smart Target](https://assets.smarttarget.com.br/brand/title2.svg)
+![Smart Target Logo](https://assets.smarttarget.com.br/brand/target.svg) ![Smart Target](https://assets.smarttarget.com.br/brand/title2.svg) ![Air Deck](https://assets.smarttarget.com.br/brand/airdeck.svg)
 
-Built by **Smart Target**, **Air Deck** (`br.com.smarttarget.android.airdeck`) embeds the official brand vector assets (`target.svg`, `title1.svg` for **landscape** screens, and `title2.svg` for **portrait** screens) directly inside the app package (`assets/brand/` + `coil-svg` and adaptive launcher icon), guaranteeing instant offline rendering across both the **About** screen (`AboutSheet`) and this documentation.
+Built by **Smart Target**, **Air Deck** (`br.com.smarttarget.android.airdeck`) embeds the official brand vector assets (`target.svg`, `title1.svg` for **landscape** screens, `title2.svg` for **portrait** screens, and `airdeck.svg`) directly inside the app package (`assets/brand/` + `coil-svg` and adaptive launcher icon), guaranteeing instant offline rendering across both the **About** screen (`AboutSheet`) and this documentation.
 
 ---
 

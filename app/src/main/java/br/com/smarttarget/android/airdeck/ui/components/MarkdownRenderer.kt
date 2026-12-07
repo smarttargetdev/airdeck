@@ -6,6 +6,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -243,36 +245,46 @@ private fun MarkdownBlockItem(block: MarkdownBlock) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MarkdownImagesCard(images: List<MarkdownImage>) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = Color(0xFFF8FAFC),
+        shape = RoundedCornerShape(18.dp),
+        color = Color.White,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("markdown_image_card")
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 18.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
         ) {
-            images.forEach { image ->
+            images.forEachIndexed { index, image ->
                 val isLogo = BrandAssets.isTargetLogoModel(image.url)
+                val normalized = image.url.trim().lowercase()
+                val isWideWordmark = normalized.endsWith("/brand/airdeck.svg") ||
+                    normalized == BrandAssets.ASSET_AIRDECK_SVG.lowercase() ||
+                    normalized.endsWith("/brand/title1.svg") ||
+                    normalized == BrandAssets.ASSET_TITLE1_SVG.lowercase()
                 BrandSvgImage(
                     modelUrl = image.url,
                     contentDescription = image.alt.ifBlank { null },
                     contentScale = ContentScale.Fit,
-                    modifier = if (isLogo) {
-                        Modifier.size(64.dp)
-                    } else {
-                        Modifier
-                            .width(176.dp)
-                            .height(78.dp)
+                    modifier = when {
+                        isLogo -> Modifier.size(64.dp)
+                        isWideWordmark -> Modifier
+                            .width(196.dp)
+                            .height(48.dp)
+                        else -> Modifier
+                            .width(168.dp)
+                            .height(74.dp)
                     }
+                        .align(Alignment.CenterVertically)
+                        .testTag("markdown_image_item_$index")
                 )
             }
         }

@@ -50,7 +50,11 @@ sealed interface TouchGestureEvent {
 
 sealed interface KeyboardInputEvent {
     data class ImeTextChanged(val newText: String) : KeyboardInputEvent
-    data class SpecialKeyPressed(val keyCode: Int, val label: String) : KeyboardInputEvent
+    data class SpecialKeyPressed(
+        val keyCode: Int,
+        val label: String,
+        val modifiers: Int = HidConstants.MOD_NONE
+    ) : KeyboardInputEvent
     data class ShortcutTriggered(val preset: ShortcutPreset) : KeyboardInputEvent
     data class ToggleModifier(val modifier: KeyboardModifier) : KeyboardInputEvent
     data object ToggleCapsLock : KeyboardInputEvent

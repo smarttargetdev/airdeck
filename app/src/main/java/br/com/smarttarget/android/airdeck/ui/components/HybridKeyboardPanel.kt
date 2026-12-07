@@ -60,6 +60,7 @@ import br.com.smarttarget.android.airdeck.R
 import br.com.smarttarget.android.airdeck.domain.localizedTitle
 import br.com.smarttarget.android.airdeck.hid.HidConstants
 import br.com.smarttarget.android.airdeck.hid.HidKeyMapper
+import br.com.smarttarget.android.airdeck.hid.KeyboardLayout
 import br.com.smarttarget.android.airdeck.hid.ShortcutPreset
 import br.com.smarttarget.android.airdeck.ui.KeyboardPanelMode
 import br.com.smarttarget.android.airdeck.ui.LocalAppLanguage
@@ -69,20 +70,26 @@ import br.com.smarttarget.android.airdeck.ui.appString
 @Composable
 fun HybridKeyboardPanel(
     keyboardMode: KeyboardPanelMode,
+    keyboardLayout: KeyboardLayout = KeyboardLayout.ABNT2,
     modifiers: ModifierState,
     imeInputText: String,
     lastKeyFeedback: String,
     hapticEnabled: Boolean,
     animationsEnabled: Boolean,
     onSelectMode: (KeyboardPanelMode) -> Unit,
+    onSelectKeyboardLayout: (KeyboardLayout) -> Unit = {},
     onToggleCtrl: () -> Unit,
     onToggleShift: () -> Unit,
     onToggleAlt: () -> Unit,
+    onToggleRightAlt: () -> Unit = {},
     onToggleGui: () -> Unit,
     onToggleStickyLock: () -> Unit,
     onImeTextChanged: (String) -> Unit,
     onClearImeBuffer: () -> Unit,
     onSendSpecialKey: (keyCode: Int, label: String) -> Unit,
+    onSendKeyCombo: (keyCode: Int, label: String, modifiers: Int) -> Unit = { code, label, _ ->
+        onSendSpecialKey(code, label)
+    },
     onSendShortcutPreset: (ShortcutPreset) -> Unit,
     onClose: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -208,6 +215,12 @@ fun HybridKeyboardPanel(
                     modifier = Modifier.testTag("mod_alt")
                 )
                 ModifierChip(
+                    label = "ALTGR",
+                    active = modifiers.rightAlt,
+                    onClick = onToggleRightAlt,
+                    modifier = Modifier.testTag("mod_alt_gr")
+                )
+                ModifierChip(
                     label = "SHIFT",
                     active = modifiers.shift,
                     onClick = onToggleShift,
@@ -265,6 +278,47 @@ fun HybridKeyboardPanel(
                         )
                     }
                 }
+                val isAbnt2 = keyboardLayout == KeyboardLayout.ABNT2
+                Surface(
+                    onClick = {
+                        haptic()
+                        onSelectKeyboardLayout(
+                            if (isAbnt2) KeyboardLayout.US_INTL else KeyboardLayout.ABNT2
+                        )
+                    },
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isAbnt2) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainer
+                    },
+                    border = BorderStroke(
+                        1.dp,
+                        if (isAbnt2) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                    ),
+                    modifier = Modifier
+                        .height(36.dp)
+                        .testTag("kb_layout_toggle")
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.padding(horizontal = 10.dp)
+                    ) {
+                        Text(
+                            text = if (isAbnt2) {
+                                appString(R.string.kb_layout_abnt2_short)
+                            } else {
+                                appString(R.string.kb_layout_us_short)
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (isAbnt2) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            }
+                        )
+                    }
+                }
             }
 
             AnimatedContent(
@@ -281,10 +335,12 @@ fun HybridKeyboardPanel(
                 when (mode) {
                     KeyboardPanelMode.HYBRID_IME -> {
                         HybridImeContent(
+                            keyboardLayout = keyboardLayout,
                             imeInputText = imeInputText,
                             onImeTextChanged = onImeTextChanged,
                             onClearImeBuffer = onClearImeBuffer,
-                            onSendSpecialKey = onSendSpecialKey
+                            onSendSpecialKey = onSendSpecialKey,
+                            onSendKeyCombo = onSendKeyCombo
                         )
                     }
                     KeyboardPanelMode.FUNCTION_AND_NUMPAD -> {
@@ -306,10 +362,12 @@ fun HybridKeyboardPanel(
 
 @Composable
 private fun HybridImeContent(
+    keyboardLayout: KeyboardLayout,
     imeInputText: String,
     onImeTextChanged: (String) -> Unit,
     onClearImeBuffer: () -> Unit,
-    onSendSpecialKey: (Int, String) -> Unit
+    onSendSpecialKey: (Int, String) -> Unit,
+    onSendKeyCombo: (Int, String, Int) -> Unit
 ) {
     val spaceLabel = appString(R.string.kb_space_label)
     val spaceFeedback = appString(R.string.kb_space_feedback)
@@ -367,6 +425,40 @@ private fun HybridImeContent(
                         contentDescription = appString(R.string.kb_clear_input_cd),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        }
+
+        if (keyboardLayout == KeyboardLayout.ABNT2) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .testTag("abnt2_quick_keys_row"),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                val quickKeys = listOf(
+                    Triple("Ç", HidConstants.KEY_SEMICOLON, HidConstants.MOD_NONE) to "abnt2_key_cedilla",
+                    Triple("´", HidConstants.KEY_LEFT_BRACKET, HidConstants.MOD_NONE) to "abnt2_key_acute",
+                    Triple("`", HidConstants.KEY_LEFT_BRACKET, HidConstants.MOD_LEFT_SHIFT) to "abnt2_key_grave",
+                    Triple("~", HidConstants.KEY_APOSTROPHE, HidConstants.MOD_NONE) to "abnt2_key_tilde",
+                    Triple("^", HidConstants.KEY_APOSTROPHE, HidConstants.MOD_LEFT_SHIFT) to "abnt2_key_circumflex",
+                    Triple("\\", HidConstants.KEY_NON_US_BACKSLASH, HidConstants.MOD_NONE) to "abnt2_key_backslash",
+                    Triple("|", HidConstants.KEY_NON_US_BACKSLASH, HidConstants.MOD_LEFT_SHIFT) to "abnt2_key_pipe",
+                    Triple("/", HidConstants.KEY_INTL_1, HidConstants.MOD_NONE) to "abnt2_key_slash",
+                    Triple("?", HidConstants.KEY_INTL_1, HidConstants.MOD_LEFT_SHIFT) to "abnt2_key_question",
+                    Triple(";", HidConstants.KEY_SLASH, HidConstants.MOD_NONE) to "abnt2_key_semicolon",
+                    Triple(":", HidConstants.KEY_SLASH, HidConstants.MOD_LEFT_SHIFT) to "abnt2_key_colon"
+                )
+                quickKeys.forEach { (keyInfo, tag) ->
+                    val (label, code, mods) = keyInfo
+                    SpecialKeyButton(
+                        label = label,
+                        onClick = { onSendKeyCombo(code, label, mods) },
+                        modifier = Modifier
+                            .width(42.dp)
+                            .testTag(tag)
                     )
                 }
             }

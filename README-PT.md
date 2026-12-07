@@ -1,4 +1,4 @@
-# Air Deck – Virtual Hardware
+# Air Deck – Teclado e Mouse Virtual
 
 > **Aplicativo:** `Air Deck`  
 > **Namespace & Application ID:** `br.com.smarttarget.android.airdeck`  
@@ -9,9 +9,9 @@
 
 ## Sobre
 
-![Smart Target Logo](https://assets.smarttarget.com.br/brand/target.svg) ![Smart Target](https://assets.smarttarget.com.br/brand/title2.svg)
+![Smart Target Logo](https://assets.smarttarget.com.br/brand/target.svg) ![Smart Target](https://assets.smarttarget.com.br/brand/title2.svg) ![Air Deck](https://assets.smarttarget.com.br/brand/airdeck.svg)
 
-Desenvolvido pela **Smart Target**, o **Air Deck** (`br.com.smarttarget.android.airdeck`) integra os ativos vetoriais oficiais da marca (`target.svg`, `title1.svg` para telas em **paisagem** e `title2.svg` para telas em **retrato**) diretamente no pacote do aplicativo (`assets/brand/` + `coil-svg` e ícone adaptativo do launcher), mantendo carregamento instantâneo offline tanto na tela **Sobre** (`AboutSheet`) quanto nesta documentação.
+Desenvolvido pela **Smart Target**, o **Air Deck** (`br.com.smarttarget.android.airdeck`) integra os ativos vetoriais oficiais da marca (`target.svg`, `title1.svg` para telas em **paisagem**, `title2.svg` para telas em **retrato** e `airdeck.svg`) diretamente no pacote do aplicativo (`assets/brand/` + `coil-svg` e ícone adaptativo do launcher), mantendo carregamento instantâneo offline tanto na tela **Sobre** (`AboutSheet`) quanto nesta documentação.
 
 ---
 

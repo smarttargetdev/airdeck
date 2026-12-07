@@ -32,11 +32,16 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,39 +102,39 @@ fun MediaAndTvPanel(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    MediaPillButton(
-                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        label = backLabel,
-                        onClick = {
-                            triggerHaptic()
-                            onSendConsumer(HidConstants.CONSUMER_AC_BACK, backLabel)
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("media_back_button")
-                    )
-                    MediaPillButton(
-                        icon = Icons.Rounded.Home,
-                        label = homeLabel,
-                        onClick = {
-                            triggerHaptic()
-                            onSendConsumer(HidConstants.CONSUMER_AC_HOME, homeLabel)
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("media_home_button")
-                    )
-                    MediaPillButton(
-                        icon = Icons.Rounded.Search,
-                        label = searchLabel,
-                        onClick = {
-                            triggerHaptic()
-                            onSendConsumer(HidConstants.CONSUMER_AC_SEARCH, searchLabel)
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("media_search_button")
-                    )
+                    Box(modifier = Modifier.weight(1f)) {
+                        MediaPillButton(
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                            label = backLabel,
+                            onClick = {
+                                triggerHaptic()
+                                onSendConsumer(HidConstants.CONSUMER_AC_BACK, backLabel)
+                            },
+                            buttonTag = "media_back_button"
+                        )
+                    }
+                    Box(modifier = Modifier.weight(1f)) {
+                        MediaPillButton(
+                            icon = Icons.Rounded.Home,
+                            label = homeLabel,
+                            onClick = {
+                                triggerHaptic()
+                                onSendConsumer(HidConstants.CONSUMER_AC_HOME, homeLabel)
+                            },
+                            buttonTag = "media_home_button"
+                        )
+                    }
+                    Box(modifier = Modifier.weight(1f)) {
+                        MediaPillButton(
+                            icon = Icons.Rounded.Search,
+                            label = searchLabel,
+                            onClick = {
+                                triggerHaptic()
+                                onSendConsumer(HidConstants.CONSUMER_AC_SEARCH, searchLabel)
+                            },
+                            buttonTag = "media_search_button"
+                        )
+                    }
                 }
 
                 Column(
@@ -262,39 +267,39 @@ fun MediaAndTvPanel(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        MediaPillButton(
-                            icon = Icons.AutoMirrored.Rounded.VolumeDown,
-                            label = volDownLabel,
-                            onClick = {
-                                triggerHaptic()
-                                onSendConsumer(HidConstants.CONSUMER_VOL_DOWN, volDownFeedback)
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("media_vol_down")
-                        )
-                        MediaPillButton(
-                            icon = Icons.AutoMirrored.Rounded.VolumeOff,
-                            label = muteLabel,
-                            onClick = {
-                                triggerHaptic()
-                                onSendConsumer(HidConstants.CONSUMER_MUTE, muteLabel)
-                            },
-                            modifier = Modifier
-                                .weight(0.9f)
-                                .testTag("media_mute")
-                        )
-                        MediaPillButton(
-                            icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                            label = volUpLabel,
-                            onClick = {
-                                triggerHaptic()
-                                onSendConsumer(HidConstants.CONSUMER_VOL_UP, volUpFeedback)
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("media_vol_up")
-                        )
+                        Box(modifier = Modifier.weight(1f)) {
+                            MediaPillButton(
+                                icon = Icons.AutoMirrored.Rounded.VolumeDown,
+                                label = volDownLabel,
+                                onClick = {
+                                    triggerHaptic()
+                                    onSendConsumer(HidConstants.CONSUMER_VOL_DOWN, volDownFeedback)
+                                },
+                                buttonTag = "media_vol_down"
+                            )
+                        }
+                        Box(modifier = Modifier.weight(0.9f)) {
+                            MediaPillButton(
+                                icon = Icons.AutoMirrored.Rounded.VolumeOff,
+                                label = muteLabel,
+                                onClick = {
+                                    triggerHaptic()
+                                    onSendConsumer(HidConstants.CONSUMER_MUTE, muteLabel)
+                                },
+                                buttonTag = "media_mute"
+                            )
+                        }
+                        Box(modifier = Modifier.weight(1f)) {
+                            MediaPillButton(
+                                icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                                label = volUpLabel,
+                                onClick = {
+                                    triggerHaptic()
+                                    onSendConsumer(HidConstants.CONSUMER_VOL_UP, volUpFeedback)
+                                },
+                                buttonTag = "media_vol_up"
+                            )
+                        }
                     }
                 }
             }
@@ -366,37 +371,50 @@ private fun MediaIconButton(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MediaPillButton(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
+    buttonTag: String,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        modifier = modifier.height(48.dp)
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = {
+            PlainTooltip(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+        },
+        state = rememberTooltipState(),
+        modifier = modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+        Surface(
+            onClick = onClick,
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .minimumInteractiveComponentSize()
+                .testTag(buttonTag)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
         }
     }
 }

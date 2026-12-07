@@ -3,6 +3,7 @@ package br.com.smarttarget.android.airdeck
 import br.com.smarttarget.android.airdeck.domain.ImeTextDiffer
 import br.com.smarttarget.android.airdeck.hid.HidConstants
 import br.com.smarttarget.android.airdeck.hid.HidKeyMapper
+import br.com.smarttarget.android.airdeck.hid.HidKeyStroke
 import br.com.smarttarget.android.airdeck.hid.HidReportEncoder
 import br.com.smarttarget.android.airdeck.hid.KeyboardLayout
 import org.junit.Assert.assertArrayEquals
@@ -57,6 +58,32 @@ class HidReportAndMapperTest {
         assertEquals(HidConstants.KEY_O, strokes[0].keyCode)
         assertTrue(strokes.any { it.keyCode == HidConstants.KEY_SEMICOLON && it.modifiers == HidConstants.MOD_NONE })
         assertTrue(strokes.any { it.keyCode == HidConstants.KEY_1 && it.modifiers == HidConstants.MOD_LEFT_SHIFT })
+    }
+
+    @Test
+    fun `abnt2 mapper encodes altgr symbols, diaeresis, and non-us physical keycodes`() {
+        val altGrStrokes = HidKeyMapper.mapTextToKeyStrokes("¹²³£¢¬§ªº°¨", KeyboardLayout.ABNT2)
+        assertTrue(altGrStrokes.any { it.keyCode == HidConstants.KEY_1 && it.modifiers == HidConstants.MOD_RIGHT_ALT })
+        assertTrue(altGrStrokes.any { it.keyCode == HidConstants.KEY_4 && it.modifiers == HidConstants.MOD_RIGHT_ALT })
+        assertTrue(altGrStrokes.any { it.keyCode == HidConstants.KEY_5 && it.modifiers == HidConstants.MOD_RIGHT_ALT })
+        assertTrue(altGrStrokes.any { it.keyCode == HidConstants.KEY_6 && it.modifiers == HidConstants.MOD_RIGHT_ALT })
+        assertTrue(altGrStrokes.any { it.keyCode == HidConstants.KEY_EQUAL && it.modifiers == HidConstants.MOD_RIGHT_ALT })
+        assertTrue(altGrStrokes.any { it.keyCode == HidConstants.KEY_RIGHT_BRACKET && it.modifiers == HidConstants.MOD_RIGHT_ALT })
+        assertTrue(altGrStrokes.any { it.keyCode == HidConstants.KEY_BACKSLASH && it.modifiers == HidConstants.MOD_RIGHT_ALT })
+        assertTrue(altGrStrokes.any { it.keyCode == HidConstants.KEY_E && it.modifiers == HidConstants.MOD_RIGHT_ALT })
+        assertTrue(altGrStrokes.any { it.keyCode == HidConstants.KEY_6 && it.modifiers == HidConstants.MOD_LEFT_SHIFT })
+
+        val umlautStrokes = HidKeyMapper.mapTextToKeyStrokes("üÜ", KeyboardLayout.ABNT2)
+        assertEquals(4, umlautStrokes.size)
+        assertEquals(HidKeyStroke(HidConstants.MOD_LEFT_SHIFT, HidConstants.KEY_6), umlautStrokes[0])
+        assertEquals(HidKeyStroke(HidConstants.MOD_NONE, HidConstants.KEY_U), umlautStrokes[1])
+        assertEquals(HidKeyStroke(HidConstants.MOD_LEFT_SHIFT, HidConstants.KEY_6), umlautStrokes[2])
+        assertEquals(HidKeyStroke(HidConstants.MOD_LEFT_SHIFT, HidConstants.KEY_U), umlautStrokes[3])
+
+        val intlReport = HidReportEncoder.encodeKeyboardReport(HidConstants.MOD_LEFT_SHIFT, HidConstants.KEY_INTL_1)
+        assertEquals(HidConstants.KEY_INTL_1.toByte(), intlReport[2])
+        val nonUsReport = HidReportEncoder.encodeKeyboardReport(HidConstants.MOD_NONE, HidConstants.KEY_NON_US_BACKSLASH)
+        assertEquals(HidConstants.KEY_NON_US_BACKSLASH.toByte(), nonUsReport[2])
     }
 
     @Test

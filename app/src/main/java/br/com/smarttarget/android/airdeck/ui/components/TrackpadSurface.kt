@@ -1,8 +1,5 @@
 package br.com.smarttarget.android.airdeck.ui.components
 
-import androidx.annotation.DrawableRes
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -10,35 +7,23 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,17 +35,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import br.com.smarttarget.android.airdeck.R
 import br.com.smarttarget.android.airdeck.domain.NavigationAction
 import br.com.smarttarget.android.airdeck.domain.SwipeGesturePattern
-import br.com.smarttarget.android.airdeck.hid.HidConstants
 import br.com.smarttarget.android.airdeck.ui.TouchGestureEvent
 import br.com.smarttarget.android.airdeck.ui.appString
 import kotlin.math.abs
@@ -281,16 +263,37 @@ fun TrackpadSurface(
                         modifier = Modifier.size(30.dp)
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = when {
-                            isDragLocked -> appString(R.string.trackpad_hint_drag_locked)
-                            !animationsEnabled -> appString(R.string.trackpad_hint_eco)
-                            twoFingerRightClick -> appString(R.string.trackpad_hint_two_finger_right)
-                            else -> appString(R.string.trackpad_hint_standard)
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-                    )
+                    when {
+                        isDragLocked -> Text(
+                            text = appString(R.string.trackpad_hint_drag_locked),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                            textAlign = TextAlign.Center
+                        )
+                        !animationsEnabled -> Text(
+                            text = appString(R.string.trackpad_hint_eco),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                            textAlign = TextAlign.Center
+                        )
+                        else -> Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = appString(R.string.trackpad_hint_line_one),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                textAlign = TextAlign.Center
+                            )
+                            Text(
+                                text = appString(R.string.trackpad_hint_line_two),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -298,212 +301,15 @@ fun TrackpadSurface(
         if (showMouseButtons) {
             Spacer(modifier = Modifier.height(10.dp))
 
-            val firstActive = if (swapMouseButtons) isRightPressed else (isLeftPressed || isDragLocked)
-            val lastActive = if (swapMouseButtons) (isLeftPressed || isDragLocked) else isRightPressed
-            val leftTooltip = if (swapMouseButtons) {
-                appString(R.string.mouse_left_swapped_tooltip)
-            } else {
-                appString(R.string.mouse_left_tooltip)
-            }
-            val rightTooltip = if (swapMouseButtons) {
-                appString(R.string.mouse_right_swapped_tooltip)
-            } else {
-                appString(R.string.mouse_right_tooltip)
-            }
-
-            Surface(
-                shape = RoundedCornerShape(
-                    topStart = 28.dp,
-                    topEnd = 28.dp,
-                    bottomStart = 18.dp,
-                    bottomEnd = 18.dp
-                ),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .testTag("mouse_silhouette_bar")
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(2.2f)
-                            .fillMaxHeight()
-                    ) {
-                        MouseZoneButton(
-                            drawableRes = R.drawable.ic_mouse_zone_left,
-                            tooltipLabel = leftTooltip,
-                            isActive = firstActive,
-                            animationsEnabled = animationsEnabled,
-                            iconWidth = 54.dp,
-                            iconHeight = 34.dp,
-                            zoneShape = RoundedCornerShape(topStart = 27.dp, bottomStart = 17.dp),
-                            zoneTag = "mouse_left_button",
-                            onPressChange = { pressed ->
-                                onTouchGesture(
-                                    TouchGestureEvent.MouseButtonStateChanged(
-                                        HidConstants.MOUSE_LEFT,
-                                        pressed
-                                    )
-                                )
-                            }
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .width(1.dp)
-                            .fillMaxHeight()
-                            .background(MaterialTheme.colorScheme.outline)
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1.05f)
-                            .fillMaxHeight()
-                    ) {
-                        MouseZoneButton(
-                            drawableRes = R.drawable.ic_mouse_zone_middle,
-                            tooltipLabel = appString(R.string.mouse_middle_tooltip),
-                            isActive = isMiddlePressed,
-                            animationsEnabled = animationsEnabled,
-                            iconWidth = 26.dp,
-                            iconHeight = 36.dp,
-                            zoneShape = RoundedCornerShape(0.dp),
-                            zoneTag = "mouse_middle_button",
-                            onPressChange = { pressed ->
-                                onTouchGesture(
-                                    TouchGestureEvent.MouseButtonStateChanged(
-                                        HidConstants.MOUSE_MIDDLE,
-                                        pressed
-                                    )
-                                )
-                            },
-                            onTapFallback = { onTouchGesture(TouchGestureEvent.MiddleClick) }
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .width(1.dp)
-                            .fillMaxHeight()
-                            .background(MaterialTheme.colorScheme.outline)
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .weight(2.2f)
-                            .fillMaxHeight()
-                    ) {
-                        MouseZoneButton(
-                            drawableRes = R.drawable.ic_mouse_zone_right,
-                            tooltipLabel = rightTooltip,
-                            isActive = lastActive,
-                            animationsEnabled = animationsEnabled,
-                            iconWidth = 54.dp,
-                            iconHeight = 34.dp,
-                            zoneShape = RoundedCornerShape(topEnd = 27.dp, bottomEnd = 17.dp),
-                            zoneTag = "mouse_right_button",
-                            onPressChange = { pressed ->
-                                onTouchGesture(
-                                    TouchGestureEvent.MouseButtonStateChanged(
-                                        HidConstants.MOUSE_RIGHT,
-                                        pressed
-                                    )
-                                )
-                            }
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun MouseZoneButton(
-    @DrawableRes drawableRes: Int,
-    tooltipLabel: String,
-    isActive: Boolean,
-    animationsEnabled: Boolean,
-    iconWidth: Dp,
-    iconHeight: Dp,
-    zoneShape: Shape,
-    zoneTag: String,
-    onPressChange: (Boolean) -> Unit,
-    onTapFallback: (() -> Unit)? = null
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val tooltipState = rememberTooltipState()
-
-    LaunchedEffect(isPressed) {
-        onPressChange(isPressed)
-    }
-
-    val highlighted = isActive || isPressed
-    val bgColor by animateColorAsState(
-        targetValue = if (highlighted) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            Color.Transparent
-        },
-        animationSpec = if (animationsEnabled) tween(140) else tween(0),
-        label = "mouse_btn_bg"
-    )
-
-    val iconTint by animateColorAsState(
-        targetValue = if (highlighted) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        animationSpec = if (animationsEnabled) tween(140) else tween(0),
-        label = "mouse_btn_tint"
-    )
-
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-        tooltip = {
-            PlainTooltip(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ) {
-                Text(
-                    text = tooltipLabel,
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
-        },
-        state = tooltipState,
-        modifier = Modifier.fillMaxSize()
-    ) {
-        Surface(
-            onClick = { onTapFallback?.invoke() },
-            interactionSource = interactionSource,
-            shape = zoneShape,
-            color = bgColor,
-            border = if (highlighted) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
-            modifier = Modifier
-                .fillMaxSize()
-                .minimumInteractiveComponentSize()
-                .testTag(zoneTag)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(id = drawableRes),
-                    contentDescription = tooltipLabel,
-                    tint = iconTint,
-                    modifier = Modifier
-                        .width(iconWidth)
-                        .height(iconHeight)
-                )
-            }
+            MouseSilhouetteBar(
+                swapMouseButtons = swapMouseButtons,
+                animationsEnabled = animationsEnabled,
+                isDragLocked = isDragLocked,
+                isLeftPressed = isLeftPressed,
+                isMiddlePressed = isMiddlePressed,
+                isRightPressed = isRightPressed,
+                onTouchGesture = onTouchGesture
+            )
         }
     }
 }

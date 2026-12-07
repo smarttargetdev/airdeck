@@ -100,7 +100,7 @@ class InputViewModel(
             is KeyboardInputEvent.ImeTextChanged -> handleImeTextChanged(event.newText)
             is KeyboardInputEvent.SpecialKeyPressed -> {
                 emitHaptic(HapticPattern.STEP_TICK)
-                handleSpecialKey(event.keyCode, event.label)
+                handleSpecialKey(event.keyCode, event.label, event.modifiers)
             }
             is KeyboardInputEvent.ShortcutTriggered -> {
                 emitHaptic(HapticPattern.STEP_TICK)
@@ -493,15 +493,25 @@ class InputViewModel(
         }
     }
 
-    private fun handleSpecialKey(keyCode: Int, label: String) {
+    private fun handleSpecialKey(
+        keyCode: Int,
+        label: String,
+        baseModifiers: Int = HidConstants.MOD_NONE
+    ) {
         val mods = _inputState.value.modifiers
-        val modMask = mods.toBitmask()
-        hidReportSender.sendKeyCombo(modMask, keyCode)
+        val userMask = mods.toBitmask()
+        val effectiveMask = userMask or baseModifiers
+        hidReportSender.sendKeyCombo(effectiveMask, keyCode)
         val nextMods = if (!mods.stickyLock && mods.hasActiveModifier) ModifierState() else mods
+        val feedbackLabel = if (userMask == HidConstants.MOD_NONE && baseModifiers != HidConstants.MOD_NONE) {
+            label
+        } else {
+            formatComboLabel(effectiveMask, label)
+        }
         _inputState.update {
             it.copy(
                 modifiers = nextMods,
-                lastInputFeedback = formatComboLabel(modMask, label)
+                lastInputFeedback = feedbackLabel
             )
         }
     }

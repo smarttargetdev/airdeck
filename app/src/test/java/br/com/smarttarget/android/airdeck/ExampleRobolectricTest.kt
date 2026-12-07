@@ -4,6 +4,8 @@ import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -57,14 +59,37 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Air Deck").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Geral").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Jogos").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("TV").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Geral").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Jogos").assertDoesNotExist()
+        composeTestRule.onNodeWithText("TV").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("profile_chip_preset_productivity").performTouchInput { longClick() }
+        composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Geral").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Jogos").assertIsDisplayed()
-        composeTestRule.onNodeWithText("TV").assertIsDisplayed()
+        composeTestRule.mainClock.advanceTimeBy(2000L)
+        composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("mode_trackpad").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mode_media").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mode_air").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("mode_pc_desktop").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("mode_switcher_divider").assertIsDisplayed()
         composeTestRule.onNodeWithTag("toggle_keyboard_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("mode_keyboard_pc_divider").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("mode_pc_desktop").assertIsDisplayed()
+        val mouseBounds = composeTestRule.onNodeWithTag("mode_trackpad").fetchSemanticsNode().boundsInRoot
+        val mediaBounds = composeTestRule.onNodeWithTag("mode_media").fetchSemanticsNode().boundsInRoot
+        val airBounds = composeTestRule.onNodeWithTag("mode_air").fetchSemanticsNode().boundsInRoot
+        val dividerBounds = composeTestRule.onNodeWithTag("mode_switcher_divider").fetchSemanticsNode().boundsInRoot
+        val keyboardBounds = composeTestRule.onNodeWithTag("toggle_keyboard_button").fetchSemanticsNode().boundsInRoot
+        val keyboardPcDividerBounds = composeTestRule.onNodeWithTag("mode_keyboard_pc_divider").fetchSemanticsNode().boundsInRoot
+        val pcBounds = composeTestRule.onNodeWithTag("mode_pc_desktop").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(mouseBounds.left < mediaBounds.left)
+        org.junit.Assert.assertTrue(mediaBounds.left < airBounds.left)
+        org.junit.Assert.assertTrue(airBounds.right <= dividerBounds.left + 1f)
+        org.junit.Assert.assertTrue(dividerBounds.right <= keyboardBounds.left + 1f)
+        org.junit.Assert.assertTrue(keyboardBounds.right <= keyboardPcDividerBounds.left + 1f)
+        org.junit.Assert.assertTrue(keyboardPcDividerBounds.right <= pcBounds.left + 1f)
         composeTestRule.onNodeWithContentDescription("Mouse").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Mídia").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Air").assertIsDisplayed()
@@ -79,6 +104,8 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Mouse").assertIsDisplayed()
         composeTestRule.onNodeWithTag("trackpad_surface").assertIsDisplayed()
+        composeTestRule.onNodeWithText("1 dedo: mover ou clicar").assertIsDisplayed()
+        composeTestRule.onNodeWithText("2 dedos: rolar ou ampliar").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mouse_silhouette_bar").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mouse_left_button").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mouse_middle_button").assertIsDisplayed()
@@ -89,11 +116,49 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("mouse_middle_button").performTouchInput { longClick() }
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Botão do Meio (Scroll)").assertIsDisplayed()
+        composeTestRule.mainClock.advanceTimeBy(2000L)
+        composeTestRule.waitForIdle()
+
+        // Switch to Air Mouse mode and verify it uses the same mouse silhouette style with left, scroller, and right buttons
+        composeTestRule.onNodeWithTag("mode_air").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("mouse_silhouette_bar").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("mouse_left_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("mouse_middle_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("mouse_right_button").assertIsDisplayed()
+        composeTestRule.onNodeWithText("CLIQUE ESQ").assertDoesNotExist()
+        composeTestRule.onNodeWithText("CLIQUE DIR").assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription("Botão Esquerdo").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Botão do Meio (Scroll)").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Botão Direito").assertIsDisplayed()
 
         // Switch to TV profile -> switches to Media & TV D-Pad automatically
         composeTestRule.onNodeWithTag("profile_chip_preset_tv").performScrollTo().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("dpad_ok").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("media_back_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("media_home_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("media_search_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("media_vol_down").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("media_mute").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("media_vol_up").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Voltar").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Início").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Buscar").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Vol -").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Mudo").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Vol +").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Voltar").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Início").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Buscar").assertDoesNotExist()
+        composeTestRule.onNode(hasText("Vol -") and !hasTestTag("custom_action_btn_voldown")).assertDoesNotExist()
+        composeTestRule.onNode(hasText("Vol +") and !hasTestTag("custom_action_btn_volup")).assertDoesNotExist()
+        composeTestRule.onNode(hasText("Mudo") and !hasTestTag("custom_action_btn_mute")).assertDoesNotExist()
+        composeTestRule.onNodeWithTag("media_back_button").performTouchInput { longClick() }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Voltar").assertIsDisplayed()
+        composeTestRule.mainClock.advanceTimeBy(2000L)
+        composeTestRule.waitForIdle()
 
         // Switch back to Geral -> Trackpad
         composeTestRule.onNodeWithTag("profile_chip_preset_productivity").performScrollTo().performClick()
@@ -113,17 +178,21 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Modo ECO ativo • Animações e brilhos desativados").assertIsDisplayed()
 
-        // Open New Profile Editor and verify Salvar / Cancelar labels then save a named profile
+        // Open New Profile Editor, select a font emoji icon, verify Salvar / Cancelar labels, and save
         composeTestRule.onNodeWithTag("create_profile_button").performScrollTo().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("profile_name_input").performTextReplacement("Edição Vídeo")
+        composeTestRule.onNodeWithTag("profile_emoji_picker").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("profile_emoji_3").performClick()
         composeTestRule.onNodeWithTag("cancel_profile_button").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("save_profile_button").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Salvar").assertIsDisplayed()
         composeTestRule.onNodeWithText("Salvar Perfil").assertDoesNotExist()
         composeTestRule.onNodeWithTag("save_profile_button").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("Edição Vídeo").assertIsDisplayed()
+        composeTestRule.onNodeWithText("🎬").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Edição Vídeo").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Edição Vídeo").assertDoesNotExist()
 
         // Toggle hybrid keyboard panel and verify renamed tabs "Teclado" and "Controle"
         composeTestRule.onNodeWithTag("toggle_keyboard_button").performClick()
@@ -135,6 +204,18 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithText("Controle").assertIsDisplayed()
         composeTestRule.onNodeWithText("Teclado IME").assertDoesNotExist()
         composeTestRule.onNodeWithText("F1–F12 & Num").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("kb_layout_toggle").assertIsDisplayed()
+        composeTestRule.onNodeWithText("ABNT2").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("abnt2_quick_keys_row").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("abnt2_key_cedilla").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("abnt2_key_question").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("kb_layout_toggle").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("US").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("abnt2_quick_keys_row").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("kb_layout_toggle").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("ABNT2").assertIsDisplayed()
 
         // Verify live reconnecting status banner and cancel button
         val host = br.com.smarttarget.android.airdeck.hid.BondedHostDevice(
@@ -198,11 +279,16 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("help_button").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("help_readme_sheet").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Air Deck – Virtual Hardware").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Air Deck – Teclado e Mouse Virtual").assertIsDisplayed()
         composeTestRule.onNodeWithText("README-PT.md • Markdown + Mermaid").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("markdown_image_card").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("markdown_image_item_0", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("markdown_image_item_1", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("markdown_image_item_2", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithText("Decisões Confirmadas e Padrões Adotados").assertIsDisplayed()
         composeTestRule.onNodeWithTag("help_lang_en").performClick()
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Air Deck – Virtual Keyboard and Mouse").assertIsDisplayed()
         composeTestRule.onNodeWithText("README.md • Markdown + Mermaid").assertIsDisplayed()
         composeTestRule.onNodeWithText("Confirmed Decisions & Adopted Standards").assertIsDisplayed()
         composeTestRule.onNodeWithTag("help_section_chip_2").performClick()
@@ -219,6 +305,8 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("about_logo_image").assertIsDisplayed()
         composeTestRule.onNodeWithTag("about_title_portrait").assertIsDisplayed()
         composeTestRule.onNodeWithTag("about_title_landscape").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("about_airdeck_wordmark").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Air Deck – Teclado e Mouse Virtual").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Desenvolvido por Smart Target").assertIsDisplayed()
         composeTestRule.onNodeWithText("Pacote: br.com.smarttarget.android.airdeck").assertIsDisplayed()
         composeTestRule.onNodeWithTag("about_done_button").performScrollTo().performClick()
@@ -239,7 +327,7 @@ class ExampleRobolectricTest {
 
     @Test
     @Config(sdk = [36], qualifiers = "w891dp-h411dp")
-    fun `landscape fullscreen renders US International desktop keyboard on left and touchpad on right`() {
+    fun `landscape fullscreen renders ABNT2 and US International desktop keyboard on left and touchpad on right`() {
         composeTestRule.setContent {
             AirDeckTheme {
                 AirDeckApp()
@@ -253,6 +341,13 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithText("ECO").assertDoesNotExist()
         composeTestRule.onNodeWithTag("landscape_qwerty_keyboard").assertIsDisplayed()
         composeTestRule.onNodeWithTag("desktop_keyboard_panel").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("desktop_abnt2_matrix").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("desktop_keyboard_layout_toggle").assertIsDisplayed()
+        composeTestRule.onNodeWithText("ABNT2").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("desktop_key_cedilla").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("desktop_key_non_us_backslash").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("desktop_key_intl_slash").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("desktop_key_enter").assertIsDisplayed()
         composeTestRule.onNodeWithTag("landscape_touchpad_pane").assertIsDisplayed()
         composeTestRule.onNodeWithTag("trackpad_surface").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mouse_silhouette_bar").assertIsDisplayed()
@@ -282,9 +377,22 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("android_nav_recents").performClick()
         composeTestRule.waitForIdle()
 
-        // Interact with fullscreen desktop keys (Caps, AltGr, Q, Space)
+        // Toggle ABNT2 -> US International -> ABNT2 on fullscreen desktop keyboard
+        composeTestRule.onNodeWithTag("desktop_keyboard_layout_toggle").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("US").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("desktop_abnt2_matrix").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("desktop_key_grave").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("desktop_keyboard_layout_toggle").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("ABNT2").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("desktop_abnt2_matrix").assertIsDisplayed()
+
+        // Interact with fullscreen desktop keys (Caps, AltGr, Q, Ç, Space)
         composeTestRule.onNodeWithTag("desktop_key_esc").assertIsDisplayed()
         composeTestRule.onNodeWithTag("desktop_key_caps").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("desktop_key_cedilla").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("desktop_key_alt_gr").performClick()
         composeTestRule.waitForIdle()

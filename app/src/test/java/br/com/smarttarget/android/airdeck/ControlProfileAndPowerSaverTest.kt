@@ -26,12 +26,18 @@ import org.junit.Test
 class ControlProfileAndPowerSaverTest {
 
     @Test
-    fun `profile codec roundtrips default profiles custom buttons and swipe gestures`() {
-        val original = ProfilePresets.defaultProfiles()
+    fun `profile codec roundtrips default profiles custom buttons swipe gestures and emoji`() {
+        val original = ProfilePresets.defaultProfiles() + ControlProfile(
+            id = "emoji_profile",
+            name = "Cinema",
+            iconType = ProfileIconType.MEDIA,
+            iconEmoji = "🎬"
+        )
         assertTrue(original.first().swipeGestures.isNotEmpty())
         val encoded = ControlProfileCodec.encodeList(original)
         val decoded = ControlProfileCodec.decodeList(encoded)
         assertEquals(original, decoded)
+        assertEquals("🎬", decoded.last().iconEmoji)
     }
 
     @Test

@@ -216,6 +216,32 @@ class InputViewModelTest {
         vm.onKeyboardEvent(KeyboardInputEvent.ToggleCapsLock)
         assertFalse(vm.inputState.value.capsLockEnabled)
         assertEquals("CAPS OFF", vm.inputState.value.lastInputFeedback)
+
+        // SpecialKeyPressed with intrinsic base modifiers (e.g. ABNT2 '?' quick key)
+        vm.onKeyboardEvent(
+            KeyboardInputEvent.SpecialKeyPressed(
+                keyCode = HidConstants.KEY_INTL_1,
+                label = "?",
+                modifiers = HidConstants.MOD_LEFT_SHIFT
+            )
+        )
+        assertEquals(HidConstants.MOD_LEFT_SHIFT to HidConstants.KEY_INTL_1, fakeSender.keyCombos.last())
+        assertEquals("?", vm.inputState.value.lastInputFeedback)
+
+        // Combines user-toggled modifier with intrinsic base modifiers
+        vm.onKeyboardEvent(KeyboardInputEvent.ToggleModifier(KeyboardModifier.CTRL))
+        vm.onKeyboardEvent(
+            KeyboardInputEvent.SpecialKeyPressed(
+                keyCode = HidConstants.KEY_SLASH,
+                label = ":",
+                modifiers = HidConstants.MOD_LEFT_SHIFT
+            )
+        )
+        assertEquals(
+            (HidConstants.MOD_LEFT_CTRL or HidConstants.MOD_LEFT_SHIFT) to HidConstants.KEY_SLASH,
+            fakeSender.keyCombos.last()
+        )
+        assertFalse(vm.inputState.value.modifiers.ctrl)
     }
 
     @Test

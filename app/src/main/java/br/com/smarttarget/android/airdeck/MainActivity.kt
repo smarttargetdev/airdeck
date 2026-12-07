@@ -76,6 +76,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
@@ -132,7 +133,7 @@ import br.com.smarttarget.android.airdeck.ui.components.AirMousePanel
 import br.com.smarttarget.android.airdeck.ui.components.BrandAssets
 import br.com.smarttarget.android.airdeck.ui.components.BrandSvgImage
 import br.com.smarttarget.android.airdeck.ui.components.CustomActionsStrip
-import br.com.smarttarget.android.airdeck.ui.components.DesktopUsIntlKeyboard
+import br.com.smarttarget.android.airdeck.ui.components.DesktopKeyboard
 import br.com.smarttarget.android.airdeck.ui.components.DeviceConnectionSheet
 import br.com.smarttarget.android.airdeck.ui.components.GestureProfileEditorSheet
 import br.com.smarttarget.android.airdeck.ui.components.HelpReadmeSheet
@@ -537,6 +538,7 @@ fun AirDeckScreen(
                                 ) {
                                     HybridKeyboardPanel(
                                         keyboardMode = activeKbMode,
+                                        keyboardLayout = uiState.activeProfile.keyboardLayout,
                                         modifiers = inputState.modifiers,
                                         imeInputText = inputState.imeInputText,
                                         lastKeyFeedback = inputState.lastInputFeedback,
@@ -547,15 +549,20 @@ fun AirDeckScreen(
                                                 remoteViewModel.toggleKeyboardMode(mode)
                                             }
                                         },
+                                        onSelectKeyboardLayout = remoteViewModel::updateKeyboardLayout,
                                         onToggleCtrl = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleModifier(KeyboardModifier.CTRL)) },
                                         onToggleShift = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleModifier(KeyboardModifier.SHIFT)) },
                                         onToggleAlt = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleModifier(KeyboardModifier.ALT)) },
+                                        onToggleRightAlt = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleModifier(KeyboardModifier.RIGHT_ALT)) },
                                         onToggleGui = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleModifier(KeyboardModifier.GUI)) },
                                         onToggleStickyLock = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleStickyLock) },
                                         onImeTextChanged = { text -> inputViewModel.onKeyboardEvent(KeyboardInputEvent.ImeTextChanged(text)) },
                                         onClearImeBuffer = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ClearImeBuffer) },
                                         onSendSpecialKey = { code, label ->
                                             inputViewModel.onKeyboardEvent(KeyboardInputEvent.SpecialKeyPressed(code, label))
+                                        },
+                                        onSendKeyCombo = { code, label, mods ->
+                                            inputViewModel.onKeyboardEvent(KeyboardInputEvent.SpecialKeyPressed(code, label, mods))
                                         },
                                         onSendShortcutPreset = { preset ->
                                             inputViewModel.onKeyboardEvent(KeyboardInputEvent.ShortcutTriggered(preset))
@@ -590,6 +597,7 @@ fun AirDeckScreen(
                                 ) {
                                     HybridKeyboardPanel(
                                         keyboardMode = uiState.keyboardMode,
+                                        keyboardLayout = uiState.activeProfile.keyboardLayout,
                                         modifiers = inputState.modifiers,
                                         imeInputText = inputState.imeInputText,
                                         lastKeyFeedback = inputState.lastInputFeedback,
@@ -600,15 +608,20 @@ fun AirDeckScreen(
                                                 remoteViewModel.toggleKeyboardMode(mode)
                                             }
                                         },
+                                        onSelectKeyboardLayout = remoteViewModel::updateKeyboardLayout,
                                         onToggleCtrl = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleModifier(KeyboardModifier.CTRL)) },
                                         onToggleShift = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleModifier(KeyboardModifier.SHIFT)) },
                                         onToggleAlt = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleModifier(KeyboardModifier.ALT)) },
+                                        onToggleRightAlt = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleModifier(KeyboardModifier.RIGHT_ALT)) },
                                         onToggleGui = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleModifier(KeyboardModifier.GUI)) },
                                         onToggleStickyLock = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleStickyLock) },
                                         onImeTextChanged = { text -> inputViewModel.onKeyboardEvent(KeyboardInputEvent.ImeTextChanged(text)) },
                                         onClearImeBuffer = { inputViewModel.onKeyboardEvent(KeyboardInputEvent.ClearImeBuffer) },
                                         onSendSpecialKey = { code, label ->
                                             inputViewModel.onKeyboardEvent(KeyboardInputEvent.SpecialKeyPressed(code, label))
+                                        },
+                                        onSendKeyCombo = { code, label, mods ->
+                                            inputViewModel.onKeyboardEvent(KeyboardInputEvent.SpecialKeyPressed(code, label, mods))
                                         },
                                         onSendShortcutPreset = { preset ->
                                             inputViewModel.onKeyboardEvent(KeyboardInputEvent.ShortcutTriggered(preset))
@@ -678,7 +691,7 @@ fun AirDeckScreen(
             val readmeEnglish = remember(context) {
                 runCatching {
                     context.assets.open("README.md").bufferedReader().use { it.readText() }
-                }.getOrDefault("# Air Deck – Virtual Hardware\n\n`README.md` unavailable in bundle.")
+                }.getOrDefault("# Air Deck – Virtual Keyboard and Mouse\n\n`README.md` unavailable in bundle.")
             }
             val readmePortuguese = remember(context) {
                 runCatching {
@@ -807,11 +820,13 @@ private fun LandscapeDesktopWorkspace(
                     .fillMaxHeight()
                     .testTag("landscape_qwerty_keyboard")
             ) {
-                DesktopUsIntlKeyboard(
+                DesktopKeyboard(
+                    keyboardLayout = uiState.activeProfile.keyboardLayout,
                     modifiers = inputState.modifiers,
                     capsLockEnabled = inputState.capsLockEnabled,
                     lastKeyFeedback = inputState.lastInputFeedback,
                     animationsEnabled = uiState.animationsEnabled,
+                    onSelectKeyboardLayout = remoteViewModel::updateKeyboardLayout,
                     onToggleModifier = { mod ->
                         inputViewModel.onKeyboardEvent(KeyboardInputEvent.ToggleModifier(mod))
                     },
@@ -1095,6 +1110,14 @@ private fun LandscapeDesktopToolbar(
             }
         }
 
+        VerticalDivider(
+            thickness = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant,
+            modifier = Modifier
+                .height(22.dp)
+                .testTag("landscape_mode_divider")
+        )
+
         TooltipBox(
             positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
             tooltip = {
@@ -1264,13 +1287,17 @@ private fun PrimaryControlSurface(
                     isStreaming = uiState.isAirMouseStreaming,
                     yawRate = uiState.airTiltYaw,
                     pitchRate = uiState.airTiltPitch,
+                    swapMouseButtons = profile.swapMouseButtons,
                     hapticEnabled = uiState.effectiveHapticEnabled,
                     animationsEnabled = uiState.animationsEnabled,
+                    isDragLocked = inputState.isDragLocked,
+                    isLeftPressed = inputState.isLeftPressed,
+                    isMiddlePressed = inputState.isMiddlePressed,
+                    isRightPressed = inputState.isRightPressed,
                     onToggleStreaming = remoteViewModel::toggleAirMouseStreaming,
                     onSetHeld = remoteViewModel::setAirMouseHeld,
                     onRecenter = remoteViewModel::recenterAirMouse,
-                    onLeftClick = { inputViewModel.onTouchGesture(TouchGestureEvent.SingleTap) },
-                    onRightClick = { inputViewModel.onTouchGesture(TouchGestureEvent.TwoFingerTap) },
+                    onTouchGesture = inputViewModel::onTouchGesture,
                     modifier = Modifier.fillMaxSize()
                 )
             }
@@ -1442,16 +1469,13 @@ private fun ModeSwitcherBar(
                 )
             }
         }
-        Box(modifier = Modifier.weight(1f)) {
-            ModeChip(
-                icon = Icons.Rounded.DesktopWindows,
-                label = appString(R.string.cd_pc_button),
-                selected = desktopLayoutActive,
-                onClick = onToggleDesktopLayout,
-                buttonTag = "mode_pc_desktop",
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+        VerticalDivider(
+            thickness = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant,
+            modifier = Modifier
+                .height(28.dp)
+                .testTag("mode_switcher_divider")
+        )
         if (!isExpandedLayout) {
             Box(modifier = Modifier.weight(1f)) {
                 ModeChip(
@@ -1463,6 +1487,23 @@ private fun ModeSwitcherBar(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+            VerticalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
+                modifier = Modifier
+                    .height(28.dp)
+                    .testTag("mode_keyboard_pc_divider")
+            )
+        }
+        Box(modifier = Modifier.weight(1f)) {
+            ModeChip(
+                icon = Icons.Rounded.DesktopWindows,
+                label = appString(R.string.cd_pc_button),
+                selected = desktopLayoutActive,
+                onClick = onToggleDesktopLayout,
+                buttonTag = "mode_pc_desktop",
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

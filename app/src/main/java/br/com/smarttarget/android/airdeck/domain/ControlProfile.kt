@@ -32,6 +32,7 @@ data class ControlProfile(
     val id: String,
     val name: String,
     val iconType: ProfileIconType = ProfileIconType.CUSTOM,
+    val iconEmoji: String = "",
     val defaultControlMode: ControlMode = ControlMode.TRACKPAD,
     val keyboardLayout: KeyboardLayout = KeyboardLayout.ABNT2,
     val pointerSensitivity: Float = 1.4f,
@@ -70,6 +71,13 @@ data class ActionTemplate(
 }
 
 object ProfilePresets {
+
+    val availableProfileEmojis: List<String> = listOf(
+        "💼", "🎮", "📺", "🎬",
+        "🎵", "💻", "📱", "🚀",
+        "🎨", "🌐", "⚡", "🏠",
+        "📚", "🎯", "🖱️", "⌨️"
+    )
 
     val availableActionTemplates: List<ActionTemplate> = listOf(
         ActionTemplate("copy", "Copiar", "Ctrl+C", ButtonActionType.KEY_COMBO, HidConstants.MOD_LEFT_CTRL, HidConstants.KEY_C),
@@ -213,7 +221,8 @@ object ControlProfileCodec {
             p.showMouseButtons.toString(),
             p.swapMouseButtons.toString(),
             buttonsEncoded,
-            gesturesEncoded
+            gesturesEncoded,
+            sanitize(p.iconEmoji)
         ).joinToString(FIELD_SEP)
     }
 
@@ -255,10 +264,12 @@ object ControlProfileCodec {
             } else {
                 emptyMap()
             }
+            val iconEmoji = if (parts.size >= 17) parts[16].trim() else ""
             ControlProfile(
                 id = parts[0],
                 name = parts[1],
                 iconType = ProfileIconType.valueOf(parts[2]),
+                iconEmoji = iconEmoji,
                 defaultControlMode = ControlMode.valueOf(parts[3]),
                 keyboardLayout = KeyboardLayout.valueOf(parts[4]),
                 pointerSensitivity = parts[5].toFloat().coerceIn(0.4f, 3.5f),

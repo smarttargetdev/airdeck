@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import br.com.smarttarget.android.airdeck.R
+import br.com.smarttarget.android.airdeck.ui.TouchGestureEvent
 import br.com.smarttarget.android.airdeck.ui.appString
 
 @Composable
@@ -51,13 +52,17 @@ fun AirMousePanel(
     isStreaming: Boolean,
     yawRate: Float,
     pitchRate: Float,
+    swapMouseButtons: Boolean,
     hapticEnabled: Boolean,
     animationsEnabled: Boolean,
+    isDragLocked: Boolean,
+    isLeftPressed: Boolean,
+    isMiddlePressed: Boolean,
+    isRightPressed: Boolean,
     onToggleStreaming: () -> Unit,
     onSetHeld: (Boolean) -> Unit,
     onRecenter: () -> Unit,
-    onLeftClick: () -> Unit,
-    onRightClick: () -> Unit,
+    onTouchGesture: (TouchGestureEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val view = LocalView.current
@@ -252,46 +257,14 @@ fun AirMousePanel(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Surface(
-                onClick = onLeftClick,
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp)
-                    .testTag("air_left_click")
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = appString(R.string.air_left_click),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-            Surface(
-                onClick = onRightClick,
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp)
-                    .testTag("air_right_click")
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = appString(R.string.air_right_click),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-        }
+        MouseSilhouetteBar(
+            swapMouseButtons = swapMouseButtons,
+            animationsEnabled = animationsEnabled,
+            isDragLocked = isDragLocked,
+            isLeftPressed = isLeftPressed,
+            isMiddlePressed = isMiddlePressed,
+            isRightPressed = isRightPressed,
+            onTouchGesture = onTouchGesture
+        )
     }
 }
