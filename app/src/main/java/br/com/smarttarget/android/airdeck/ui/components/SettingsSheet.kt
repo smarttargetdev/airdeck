@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import br.com.smarttarget.android.airdeck.R
 import br.com.smarttarget.android.airdeck.domain.AppLanguage
 import br.com.smarttarget.android.airdeck.domain.ControlProfile
+import br.com.smarttarget.android.airdeck.domain.MouseButtonsPosition
 import br.com.smarttarget.android.airdeck.domain.localizedLabel
 import br.com.smarttarget.android.airdeck.domain.localizedName
 import br.com.smarttarget.android.airdeck.hid.KeyboardLayout
@@ -71,6 +72,7 @@ fun SettingsSheet(
     onTapToClickChange: (Boolean) -> Unit,
     onTwoFingerRightClickChange: (Boolean) -> Unit,
     onShowMouseButtonsChange: (Boolean) -> Unit,
+    onMouseButtonsPositionChange: (MouseButtonsPosition) -> Unit = {},
     onSwapMouseButtonsChange: (Boolean) -> Unit,
     onHapticFeedbackChange: (Boolean) -> Unit,
     onKeyboardLayoutChange: (KeyboardLayout) -> Unit,
@@ -218,6 +220,18 @@ fun SettingsSheet(
                             }
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = appString(R.string.settings_keyboard_layout_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    KeyboardLayoutCombo(
+                        selectedLayout = activeProfile.keyboardLayout,
+                        selectedLanguage = selectedLanguage,
+                        onSelectLayout = onKeyboardLayoutChange
+                    )
                 }
             }
 
@@ -352,6 +366,12 @@ fun SettingsSheet(
                         onCheckedChange = onShowMouseButtonsChange,
                         tag = "switch_show_mouse_buttons"
                     )
+                    if (activeProfile.showMouseButtons) {
+                        MouseButtonsPositionSelector(
+                            selectedPosition = activeProfile.mouseButtonsPosition,
+                            onSelectPosition = onMouseButtonsPositionChange
+                        )
+                    }
                     ToggleSettingRow(
                         title = appString(R.string.settings_left_handed_title),
                         subtitle = appString(R.string.settings_left_handed_subtitle),
@@ -370,63 +390,6 @@ fun SettingsSheet(
                         onCheckedChange = onHapticFeedbackChange,
                         tag = "switch_haptic_feedback"
                     )
-                }
-            }
-
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = appString(R.string.settings_keyboard_layout_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        KeyboardLayout.entries.forEach { layout ->
-                            val selected = activeProfile.keyboardLayout == layout
-                            Surface(
-                                onClick = { onKeyboardLayoutChange(layout) },
-                                shape = RoundedCornerShape(12.dp),
-                                color = if (selected) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surface
-                                },
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (selected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.outline
-                                    }
-                                ),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("layout_${layout.name.lowercase()}")
-                            ) {
-                                Text(
-                                    text = layout.localizedLabel(selectedLanguage),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = if (selected) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)
-                                )
-                            }
-                        }
-                    }
                 }
             }
 
@@ -589,5 +552,173 @@ private fun ToggleSettingRow(
             onCheckedChange = onCheckedChange,
             modifier = Modifier.testTag(tag)
         )
+    }
+}
+
+@Composable
+fun KeyboardLayoutCombo(
+    selectedLayout: KeyboardLayout,
+    selectedLanguage: AppLanguage,
+    onSelectLayout: (KeyboardLayout) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier.fillMaxWidth()) {
+        Surface(
+            onClick = { expanded = true },
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier
+                .fillMaxWidth()
+                .minimumInteractiveComponentSize()
+                .testTag("keyboard_layout_combo_button")
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BrandSvgImage(
+                    modelUrl = selectedLayout.flagAssetUrl,
+                    contentDescription = selectedLayout.localizedLabel(selectedLanguage),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .width(30.dp)
+                        .height(20.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .testTag("selected_keyboard_layout_flag")
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = selectedLayout.localizedLabel(selectedLanguage),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = Icons.Rounded.ArrowDropDown,
+                    contentDescription = appString(R.string.settings_keyboard_layout_title),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            KeyboardLayout.entries.forEach { layout ->
+                val isCurrent = layout == selectedLayout
+                val label = layout.localizedLabel(selectedLanguage)
+                DropdownMenuItem(
+                    leadingIcon = {
+                        BrandSvgImage(
+                            modelUrl = layout.flagAssetUrl,
+                            contentDescription = label,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .width(28.dp)
+                                .height(19.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .testTag("layout_flag_${layout.name.lowercase()}")
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal
+                            ),
+                            color = if (isCurrent) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            }
+                        )
+                    },
+                    trailingIcon = if (isCurrent) {
+                        {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    onClick = {
+                        expanded = false
+                        onSelectLayout(layout)
+                    },
+                    modifier = Modifier.testTag("layout_${layout.name.lowercase()}")
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun MouseButtonsPositionSelector(
+    selectedPosition: MouseButtonsPosition,
+    onSelectPosition: (MouseButtonsPosition) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = appString(R.string.settings_mouse_buttons_position_title),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(
+                MouseButtonsPosition.TOP to appString(R.string.mouse_buttons_position_top),
+                MouseButtonsPosition.BOTTOM to appString(R.string.mouse_buttons_position_bottom)
+            ).forEach { (position, label) ->
+                val selected = selectedPosition == position
+                Surface(
+                    onClick = { onSelectPosition(position) },
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
+                    border = BorderStroke(
+                        1.dp,
+                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("mouse_buttons_pos_${position.name.lowercase()}")
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            }
+                        )
+                    }
+                }
+            }
+        }
     }
 }

@@ -67,7 +67,10 @@
     <string name="settings_natural_scroll_title">Rolagem natural</string>
     <string name="settings_natural_scroll_subtitle">Acompanha a direção dos dedos</string>
     <string name="settings_virtual_mouse_title">Botões físicos virtuais</string>
-    <string name="settings_virtual_mouse_subtitle">Exibe barra visual do mouse abaixo do trackpad</string>
+    <string name="settings_virtual_mouse_subtitle">Exibe barra visual dos botões do mouse no trackpad</string>
+    <string name="settings_mouse_buttons_position_title">Posição dos botões do mouse</string>
+    <string name="mouse_buttons_position_top">Acima</string>
+    <string name="mouse_buttons_position_bottom">Abaixo</string>
     <string name="settings_left_handed_title">Modo canhoto (inverter botões)</string>
     <string name="settings_left_handed_subtitle">Troca clique esquerdo e direito</string>
     <string name="settings_haptic_title">Resposta háptica</string>
@@ -138,7 +141,7 @@
     <string name="profile_editor_duplicate_cd">Duplicar perfil</string>
     <string name="profile_editor_delete_cd">Excluir perfil</string>
     <string name="profile_editor_name_label">Nome do perfil</string>
-    <string name="profile_editor_emoji_icon">Ícone do Perfil (Emoji)</string>
+    <string name="profile_editor_emoji_icon">Ícone do Perfil (FontAwesome)</string>
     <string name="profile_editor_emoji_default_cd">Ícone padrão da categoria</string>
     <string name="profile_editor_category">Categoria</string>
     <string name="profile_editor_mode_keyboard">Modo Inicial &amp; Teclado</string>

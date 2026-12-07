@@ -43,6 +43,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import br.com.smarttarget.android.airdeck.R
+import br.com.smarttarget.android.airdeck.domain.MouseButtonsPosition
 import br.com.smarttarget.android.airdeck.hid.HidConstants
 import br.com.smarttarget.android.airdeck.ui.TouchGestureEvent
 import br.com.smarttarget.android.airdeck.ui.appString
@@ -56,7 +57,8 @@ fun MouseSilhouetteBar(
     isMiddlePressed: Boolean,
     isRightPressed: Boolean,
     onTouchGesture: (TouchGestureEvent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    position: MouseButtonsPosition = MouseButtonsPosition.TOP
 ) {
     val firstActive = if (swapMouseButtons) isRightPressed else (isLeftPressed || isDragLocked)
     val lastActive = if (swapMouseButtons) (isLeftPressed || isDragLocked) else isRightPressed
@@ -70,12 +72,31 @@ fun MouseSilhouetteBar(
     } else {
         appString(R.string.mouse_right_tooltip)
     }
-    val barShape = RoundedCornerShape(
-        topStart = 22.dp,
-        topEnd = 22.dp,
-        bottomStart = 0.dp,
-        bottomEnd = 0.dp
-    )
+    val barShape = if (position == MouseButtonsPosition.TOP) {
+        RoundedCornerShape(
+            topStart = 22.dp,
+            topEnd = 22.dp,
+            bottomStart = 0.dp,
+            bottomEnd = 0.dp
+        )
+    } else {
+        RoundedCornerShape(
+            topStart = 0.dp,
+            topEnd = 0.dp,
+            bottomStart = 22.dp,
+            bottomEnd = 22.dp
+        )
+    }
+    val leftZoneShape = if (position == MouseButtonsPosition.TOP) {
+        RoundedCornerShape(topStart = 21.dp)
+    } else {
+        RoundedCornerShape(bottomStart = 21.dp)
+    }
+    val rightZoneShape = if (position == MouseButtonsPosition.TOP) {
+        RoundedCornerShape(topEnd = 21.dp)
+    } else {
+        RoundedCornerShape(bottomEnd = 21.dp)
+    }
     val outlineColor = MaterialTheme.colorScheme.outline
 
     Surface(
@@ -91,32 +112,61 @@ fun MouseSilhouetteBar(
                 val half = strokePx / 2f
                 val cornerRadius = (22.dp.toPx() - half).coerceAtLeast(0f)
                 val borderPath = Path().apply {
-                    moveTo(half, size.height)
-                    lineTo(half, half + cornerRadius)
-                    arcTo(
-                        rect = Rect(
-                            left = half,
-                            top = half,
-                            right = half + 2f * cornerRadius,
-                            bottom = half + 2f * cornerRadius
-                        ),
-                        startAngleDegrees = 180f,
-                        sweepAngleDegrees = 90f,
-                        forceMoveTo = false
-                    )
-                    lineTo(size.width - half - cornerRadius, half)
-                    arcTo(
-                        rect = Rect(
-                            left = size.width - half - 2f * cornerRadius,
-                            top = half,
-                            right = size.width - half,
-                            bottom = half + 2f * cornerRadius
-                        ),
-                        startAngleDegrees = 270f,
-                        sweepAngleDegrees = 90f,
-                        forceMoveTo = false
-                    )
-                    lineTo(size.width - half, size.height)
+                    if (position == MouseButtonsPosition.TOP) {
+                        moveTo(half, size.height)
+                        lineTo(half, half + cornerRadius)
+                        arcTo(
+                            rect = Rect(
+                                left = half,
+                                top = half,
+                                right = half + 2f * cornerRadius,
+                                bottom = half + 2f * cornerRadius
+                            ),
+                            startAngleDegrees = 180f,
+                            sweepAngleDegrees = 90f,
+                            forceMoveTo = false
+                        )
+                        lineTo(size.width - half - cornerRadius, half)
+                        arcTo(
+                            rect = Rect(
+                                left = size.width - half - 2f * cornerRadius,
+                                top = half,
+                                right = size.width - half,
+                                bottom = half + 2f * cornerRadius
+                            ),
+                            startAngleDegrees = 270f,
+                            sweepAngleDegrees = 90f,
+                            forceMoveTo = false
+                        )
+                        lineTo(size.width - half, size.height)
+                    } else {
+                        moveTo(half, 0f)
+                        lineTo(half, size.height - half - cornerRadius)
+                        arcTo(
+                            rect = Rect(
+                                left = half,
+                                top = size.height - half - 2f * cornerRadius,
+                                right = half + 2f * cornerRadius,
+                                bottom = size.height - half
+                            ),
+                            startAngleDegrees = 180f,
+                            sweepAngleDegrees = -90f,
+                            forceMoveTo = false
+                        )
+                        lineTo(size.width - half - cornerRadius, size.height - half)
+                        arcTo(
+                            rect = Rect(
+                                left = size.width - half - 2f * cornerRadius,
+                                top = size.height - half - 2f * cornerRadius,
+                                right = size.width - half,
+                                bottom = size.height - half
+                            ),
+                            startAngleDegrees = 90f,
+                            sweepAngleDegrees = -90f,
+                            forceMoveTo = false
+                        )
+                        lineTo(size.width - half, 0f)
+                    }
                 }
                 drawPath(
                     path = borderPath,
@@ -142,7 +192,7 @@ fun MouseSilhouetteBar(
                     animationsEnabled = animationsEnabled,
                     iconWidth = 54.dp,
                     iconHeight = 34.dp,
-                    zoneShape = RoundedCornerShape(topStart = 21.dp),
+                    zoneShape = leftZoneShape,
                     zoneTag = "mouse_left_button",
                     onPressChange = { pressed ->
                         onTouchGesture(
@@ -207,7 +257,7 @@ fun MouseSilhouetteBar(
                     animationsEnabled = animationsEnabled,
                     iconWidth = 54.dp,
                     iconHeight = 34.dp,
-                    zoneShape = RoundedCornerShape(topEnd = 21.dp),
+                    zoneShape = rightZoneShape,
                     zoneTag = "mouse_right_button",
                     onPressChange = { pressed ->
                         onTouchGesture(

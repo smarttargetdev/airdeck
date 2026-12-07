@@ -15,11 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.PresentToAll
-import androidx.compose.material.icons.rounded.SportsEsports
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Tv
-import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,16 +31,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import br.com.smarttarget.android.airdeck.R
 import br.com.smarttarget.android.airdeck.domain.ControlProfile
 import br.com.smarttarget.android.airdeck.domain.ProfileIconType
 import br.com.smarttarget.android.airdeck.domain.localizedName
 import br.com.smarttarget.android.airdeck.ui.LocalAppLanguage
 import br.com.smarttarget.android.airdeck.ui.appString
+import compose.icons.FontAwesomeIcons
+import compose.icons.fontawesomeicons.Solid
+import compose.icons.fontawesomeicons.solid.Bolt
+import compose.icons.fontawesomeicons.solid.Briefcase
+import compose.icons.fontawesomeicons.solid.Desktop
+import compose.icons.fontawesomeicons.solid.Film
+import compose.icons.fontawesomeicons.solid.Gamepad
+import compose.icons.fontawesomeicons.solid.Globe
+import compose.icons.fontawesomeicons.solid.Headphones
+import compose.icons.fontawesomeicons.solid.Home
+import compose.icons.fontawesomeicons.solid.Keyboard
+import compose.icons.fontawesomeicons.solid.Laptop
+import compose.icons.fontawesomeicons.solid.Mouse
+import compose.icons.fontawesomeicons.solid.Music
+import compose.icons.fontawesomeicons.solid.Palette
+import compose.icons.fontawesomeicons.solid.Rocket
+import compose.icons.fontawesomeicons.solid.SlidersH
+import compose.icons.fontawesomeicons.solid.Tv
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,26 +128,16 @@ fun ProfileSwitcherBar(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier.padding(horizontal = 10.dp)
                         ) {
-                            if (profile.iconEmoji.isNotBlank()) {
-                                Text(
-                                    text = profile.iconEmoji,
-                                    fontSize = 18.sp,
-                                    modifier = Modifier.semantics {
-                                        contentDescription = displayName
-                                    }
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = profileIcon(profile.iconType),
-                                    contentDescription = displayName,
-                                    tint = if (selected) {
-                                        MaterialTheme.colorScheme.secondary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                            Icon(
+                                imageVector = profileIcon(profile),
+                                contentDescription = displayName,
+                                tint = if (selected) {
+                                    MaterialTheme.colorScheme.secondary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }
@@ -213,10 +213,40 @@ private fun ProfileActionButton(
     }
 }
 
+data class ProfileFaIconOption(
+    val key: String,
+    val label: String,
+    val icon: ImageVector
+)
+
+val availableProfileFaIcons: List<ProfileFaIconOption> = listOf(
+    ProfileFaIconOption("briefcase", "Trabalho", FontAwesomeIcons.Solid.Briefcase),
+    ProfileFaIconOption("gamepad", "Jogos", FontAwesomeIcons.Solid.Gamepad),
+    ProfileFaIconOption("tv", "TV", FontAwesomeIcons.Solid.Tv),
+    ProfileFaIconOption("desktop", "Desktop", FontAwesomeIcons.Solid.Desktop),
+    ProfileFaIconOption("sliders-h", "Controles", FontAwesomeIcons.Solid.SlidersH),
+    ProfileFaIconOption("film", "Cinema", FontAwesomeIcons.Solid.Film),
+    ProfileFaIconOption("music", "Música", FontAwesomeIcons.Solid.Music),
+    ProfileFaIconOption("laptop", "Notebook", FontAwesomeIcons.Solid.Laptop),
+    ProfileFaIconOption("keyboard", "Teclado", FontAwesomeIcons.Solid.Keyboard),
+    ProfileFaIconOption("mouse", "Mouse", FontAwesomeIcons.Solid.Mouse),
+    ProfileFaIconOption("headphones", "Áudio", FontAwesomeIcons.Solid.Headphones),
+    ProfileFaIconOption("rocket", "Produtividade", FontAwesomeIcons.Solid.Rocket),
+    ProfileFaIconOption("palette", "Design", FontAwesomeIcons.Solid.Palette),
+    ProfileFaIconOption("globe", "Web", FontAwesomeIcons.Solid.Globe),
+    ProfileFaIconOption("bolt", "Rápido", FontAwesomeIcons.Solid.Bolt),
+    ProfileFaIconOption("home", "Casa", FontAwesomeIcons.Solid.Home)
+)
+
 fun profileIcon(type: ProfileIconType): ImageVector = when (type) {
-    ProfileIconType.WORK -> Icons.Rounded.Work
-    ProfileIconType.GAMING -> Icons.Rounded.SportsEsports
-    ProfileIconType.MEDIA -> Icons.Rounded.Tv
-    ProfileIconType.PRESENTATION -> Icons.Rounded.PresentToAll
-    ProfileIconType.CUSTOM -> Icons.Rounded.Tune
+    ProfileIconType.WORK -> FontAwesomeIcons.Solid.Briefcase
+    ProfileIconType.GAMING -> FontAwesomeIcons.Solid.Gamepad
+    ProfileIconType.MEDIA -> FontAwesomeIcons.Solid.Tv
+    ProfileIconType.PRESENTATION -> FontAwesomeIcons.Solid.Desktop
+    ProfileIconType.CUSTOM -> FontAwesomeIcons.Solid.SlidersH
+}
+
+fun profileIcon(profile: ControlProfile): ImageVector {
+    val selectedOption = availableProfileFaIcons.firstOrNull { it.key == profile.iconKey }
+    return selectedOption?.icon ?: profileIcon(profile.iconType)
 }

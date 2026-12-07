@@ -236,7 +236,7 @@ fun GestureProfileEditorSheet(
                 Button(
                     onClick = onSave,
                     modifier = Modifier
-                        .weight(1.4f)
+                        .weight(1f)
                         .height(48.dp)
                         .testTag("save_gestures_button")
                 ) {

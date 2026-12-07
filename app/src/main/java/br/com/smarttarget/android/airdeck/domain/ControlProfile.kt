@@ -18,6 +18,11 @@ enum class ButtonActionType(val label: String) {
     MOUSE_CLICK("Clique de Mouse")
 }
 
+enum class MouseButtonsPosition {
+    TOP,
+    BOTTOM
+}
+
 data class CustomActionButton(
     val id: String,
     val label: String,
@@ -33,6 +38,7 @@ data class ControlProfile(
     val name: String,
     val iconType: ProfileIconType = ProfileIconType.CUSTOM,
     val iconEmoji: String = "",
+    val iconKey: String = "",
     val defaultControlMode: ControlMode = ControlMode.TRACKPAD,
     val keyboardLayout: KeyboardLayout = KeyboardLayout.ABNT2,
     val pointerSensitivity: Float = 1.4f,
@@ -43,6 +49,7 @@ data class ControlProfile(
     val twoFingerRightClick: Boolean = true,
     val hapticFeedback: Boolean = true,
     val showMouseButtons: Boolean = true,
+    val mouseButtonsPosition: MouseButtonsPosition = MouseButtonsPosition.TOP,
     val swapMouseButtons: Boolean = false,
     val customButtons: List<CustomActionButton> = emptyList(),
     val swipeGestures: Map<SwipeGesturePattern, NavigationAction> = emptyMap()
@@ -222,7 +229,9 @@ object ControlProfileCodec {
             p.swapMouseButtons.toString(),
             buttonsEncoded,
             gesturesEncoded,
-            sanitize(p.iconEmoji)
+            sanitize(p.iconEmoji),
+            p.mouseButtonsPosition.name,
+            sanitize(p.iconKey)
         ).joinToString(FIELD_SEP)
     }
 
@@ -265,11 +274,18 @@ object ControlProfileCodec {
                 emptyMap()
             }
             val iconEmoji = if (parts.size >= 17) parts[16].trim() else ""
+            val mouseButtonsPosition = if (parts.size >= 18) {
+                runCatching { MouseButtonsPosition.valueOf(parts[17]) }.getOrDefault(MouseButtonsPosition.TOP)
+            } else {
+                MouseButtonsPosition.TOP
+            }
+            val iconKey = if (parts.size >= 19) parts[18].trim() else ""
             ControlProfile(
                 id = parts[0],
                 name = parts[1],
                 iconType = ProfileIconType.valueOf(parts[2]),
                 iconEmoji = iconEmoji,
+                iconKey = iconKey,
                 defaultControlMode = ControlMode.valueOf(parts[3]),
                 keyboardLayout = KeyboardLayout.valueOf(parts[4]),
                 pointerSensitivity = parts[5].toFloat().coerceIn(0.4f, 3.5f),
@@ -280,6 +296,7 @@ object ControlProfileCodec {
                 twoFingerRightClick = parts[10].toBoolean(),
                 hapticFeedback = parts[11].toBoolean(),
                 showMouseButtons = parts[12].toBoolean(),
+                mouseButtonsPosition = mouseButtonsPosition,
                 swapMouseButtons = parts[13].toBoolean(),
                 customButtons = buttons,
                 swipeGestures = gestures

@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import br.com.smarttarget.android.airdeck.R
+import br.com.smarttarget.android.airdeck.domain.MouseButtonsPosition
 import br.com.smarttarget.android.airdeck.ui.TouchGestureEvent
 import br.com.smarttarget.android.airdeck.ui.appString
 
@@ -63,7 +64,8 @@ fun AirMousePanel(
     onSetHeld: (Boolean) -> Unit,
     onRecenter: () -> Unit,
     onTouchGesture: (TouchGestureEvent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    mouseButtonsPosition: MouseButtonsPosition = MouseButtonsPosition.TOP
 ) {
     val view = LocalView.current
     val activeColor by animateColorAsState(
@@ -75,25 +77,38 @@ fun AirMousePanel(
         animationSpec = if (animationsEnabled) tween(200) else tween(0),
         label = "air_mouse_color"
     )
+    val surfaceShape = if (mouseButtonsPosition == MouseButtonsPosition.TOP) {
+        RoundedCornerShape(
+            topStart = 0.dp,
+            topEnd = 0.dp,
+            bottomStart = 22.dp,
+            bottomEnd = 22.dp
+        )
+    } else {
+        RoundedCornerShape(
+            topStart = 22.dp,
+            topEnd = 22.dp,
+            bottomStart = 0.dp,
+            bottomEnd = 0.dp
+        )
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
-        MouseSilhouetteBar(
-            swapMouseButtons = swapMouseButtons,
-            animationsEnabled = animationsEnabled,
-            isDragLocked = isDragLocked,
-            isLeftPressed = isLeftPressed,
-            isMiddlePressed = isMiddlePressed,
-            isRightPressed = isRightPressed,
-            onTouchGesture = onTouchGesture
-        )
+        if (mouseButtonsPosition == MouseButtonsPosition.TOP) {
+            MouseSilhouetteBar(
+                swapMouseButtons = swapMouseButtons,
+                animationsEnabled = animationsEnabled,
+                isDragLocked = isDragLocked,
+                isLeftPressed = isLeftPressed,
+                isMiddlePressed = isMiddlePressed,
+                isRightPressed = isRightPressed,
+                onTouchGesture = onTouchGesture,
+                position = MouseButtonsPosition.TOP
+            )
+        }
 
         Surface(
-            shape = RoundedCornerShape(
-                topStart = 0.dp,
-                topEnd = 0.dp,
-                bottomStart = 22.dp,
-                bottomEnd = 22.dp
-            ),
+            shape = surfaceShape,
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(if (isStreaming) 1.5.dp else 1.dp, activeColor),
             modifier = Modifier
@@ -269,6 +284,19 @@ fun AirMousePanel(
                     }
                 }
             }
+        }
+
+        if (mouseButtonsPosition == MouseButtonsPosition.BOTTOM) {
+            MouseSilhouetteBar(
+                swapMouseButtons = swapMouseButtons,
+                animationsEnabled = animationsEnabled,
+                isDragLocked = isDragLocked,
+                isLeftPressed = isLeftPressed,
+                isMiddlePressed = isMiddlePressed,
+                isRightPressed = isRightPressed,
+                onTouchGesture = onTouchGesture,
+                position = MouseButtonsPosition.BOTTOM
+            )
         }
     }
 }

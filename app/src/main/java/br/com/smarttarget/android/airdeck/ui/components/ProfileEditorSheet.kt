@@ -46,17 +46,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import br.com.smarttarget.android.airdeck.R
 import br.com.smarttarget.android.airdeck.domain.ControlProfile
 import br.com.smarttarget.android.airdeck.domain.ProfileIconType
 import br.com.smarttarget.android.airdeck.domain.ProfilePresets
 import br.com.smarttarget.android.airdeck.domain.localizedDescription
 import br.com.smarttarget.android.airdeck.domain.localizedLabel
-import br.com.smarttarget.android.airdeck.hid.KeyboardLayout
 import br.com.smarttarget.android.airdeck.ui.ControlMode
 import br.com.smarttarget.android.airdeck.ui.LocalAppLanguage
 import br.com.smarttarget.android.airdeck.ui.appString
@@ -157,13 +153,13 @@ fun ProfileEditorSheet(
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .testTag("profile_emoji_picker"),
+                    .testTag("profile_icon_picker"),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                val defaultSelected = draft.iconEmoji.isBlank()
+                val defaultSelected = draft.iconKey.isBlank()
                 Surface(
-                    onClick = { draft = draft.copy(iconEmoji = "") },
+                    onClick = { draft = draft.copy(iconKey = "") },
                     shape = RoundedCornerShape(10.dp),
                     color = if (defaultSelected) {
                         MaterialTheme.colorScheme.primaryContainer
@@ -176,7 +172,7 @@ fun ProfileEditorSheet(
                     ),
                     modifier = Modifier
                         .size(44.dp)
-                        .testTag("profile_emoji_default")
+                        .testTag("profile_icon_default")
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -191,10 +187,10 @@ fun ProfileEditorSheet(
                         )
                     }
                 }
-                ProfilePresets.availableProfileEmojis.forEachIndexed { index, emoji ->
-                    val selected = draft.iconEmoji == emoji
+                availableProfileFaIcons.forEachIndexed { index, option ->
+                    val selected = draft.iconKey == option.key
                     Surface(
-                        onClick = { draft = draft.copy(iconEmoji = emoji) },
+                        onClick = { draft = draft.copy(iconKey = option.key) },
                         shape = RoundedCornerShape(10.dp),
                         color = if (selected) {
                             MaterialTheme.colorScheme.primaryContainer
@@ -207,15 +203,18 @@ fun ProfileEditorSheet(
                         ),
                         modifier = Modifier
                             .size(44.dp)
-                            .testTag("profile_emoji_$index")
+                            .testTag("profile_icon_$index")
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = emoji,
-                                fontSize = 20.sp,
-                                modifier = Modifier.semantics {
-                                    contentDescription = emoji
-                                }
+                            Icon(
+                                imageVector = option.icon,
+                                contentDescription = option.label,
+                                tint = if (selected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                     }
@@ -308,28 +307,11 @@ fun ProfileEditorSheet(
                             }
                         }
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        KeyboardLayout.entries.forEach { layout ->
-                            val selected = draft.keyboardLayout == layout
-                            Surface(
-                                onClick = { draft = draft.copy(keyboardLayout = layout) },
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(
-                                    text = layout.localizedLabel(lang),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)
-                                )
-                            }
-                        }
-                    }
+                    KeyboardLayoutCombo(
+                        selectedLayout = draft.keyboardLayout,
+                        selectedLanguage = lang,
+                        onSelectLayout = { draft = draft.copy(keyboardLayout = it) }
+                    )
                 }
             }
 
@@ -364,6 +346,12 @@ fun ProfileEditorSheet(
                     }
                     ProfileToggle(appString(R.string.profile_editor_show_mouse_buttons), draft.showMouseButtons) {
                         draft = draft.copy(showMouseButtons = it)
+                    }
+                    if (draft.showMouseButtons) {
+                        MouseButtonsPositionSelector(
+                            selectedPosition = draft.mouseButtonsPosition,
+                            onSelectPosition = { draft = draft.copy(mouseButtonsPosition = it) }
+                        )
                     }
                     ProfileToggle(appString(R.string.profile_editor_left_handed), draft.swapMouseButtons) {
                         draft = draft.copy(swapMouseButtons = it)
@@ -523,7 +511,7 @@ fun ProfileEditorSheet(
                 Button(
                     onClick = { onSave(draft) },
                     modifier = Modifier
-                        .weight(1.4f)
+                        .weight(1f)
                         .height(48.dp)
                         .testTag("save_profile_button")
                 ) {

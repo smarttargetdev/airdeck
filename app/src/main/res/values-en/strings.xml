@@ -67,7 +67,10 @@
     <string name="settings_natural_scroll_title">Natural scroll</string>
     <string name="settings_natural_scroll_subtitle">Follows finger movement direction</string>
     <string name="settings_virtual_mouse_title">Virtual physical buttons</string>
-    <string name="settings_virtual_mouse_subtitle">Shows visual mouse bar below trackpad</string>
+    <string name="settings_virtual_mouse_subtitle">Shows visual mouse buttons bar on trackpad</string>
+    <string name="settings_mouse_buttons_position_title">Mouse buttons position</string>
+    <string name="mouse_buttons_position_top">Above</string>
+    <string name="mouse_buttons_position_bottom">Below</string>
     <string name="settings_left_handed_title">Left-handed mode (swap buttons)</string>
     <string name="settings_left_handed_subtitle">Swaps left and right click</string>
     <string name="settings_haptic_title">Haptic feedback</string>
@@ -138,7 +141,7 @@
     <string name="profile_editor_duplicate_cd">Duplicate profile</string>
     <string name="profile_editor_delete_cd">Delete profile</string>
     <string name="profile_editor_name_label">Profile name</string>
-    <string name="profile_editor_emoji_icon">Profile Icon (Emoji)</string>
+    <string name="profile_editor_emoji_icon">Profile Icon (FontAwesome)</string>
     <string name="profile_editor_emoji_default_cd">Default category icon</string>
     <string name="profile_editor_category">Category</string>
     <string name="profile_editor_mode_keyboard">Default Mode &amp; Keyboard</string>

@@ -3,11 +3,13 @@ package br.com.smarttarget.android.airdeck
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorManager
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -222,19 +224,22 @@ class ExampleRobolectricTest {
         composeTestRule.mainClock.advanceTimeBy(2000L)
         composeTestRule.waitForIdle()
 
-        // Open New Profile Editor, select a font emoji icon, verify Salvar / Cancelar labels, and save
+        // Open New Profile Editor, select a FontAwesome icon, verify equal-size Salvar / Cancelar buttons, and save
         composeTestRule.onNodeWithTag("create_profile_button").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("profile_name_input").performTextReplacement("Edição Vídeo")
-        composeTestRule.onNodeWithTag("profile_emoji_picker").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("profile_emoji_3").performClick()
+        composeTestRule.onNodeWithTag("profile_icon_picker").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("profile_icon_5").performClick()
         composeTestRule.onNodeWithTag("cancel_profile_button").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("save_profile_button").performScrollTo().assertIsDisplayed()
+        val cancelProfileBounds = composeTestRule.onNodeWithTag("cancel_profile_button").fetchSemanticsNode().boundsInRoot
+        val saveProfileBounds = composeTestRule.onNodeWithTag("save_profile_button").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(kotlin.math.abs(cancelProfileBounds.width - saveProfileBounds.width) <= 1f)
+        org.junit.Assert.assertTrue(kotlin.math.abs(cancelProfileBounds.height - saveProfileBounds.height) <= 1f)
         composeTestRule.onNodeWithText("Salvar").assertIsDisplayed()
         composeTestRule.onNodeWithText("Salvar Perfil").assertDoesNotExist()
         composeTestRule.onNodeWithTag("save_profile_button").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("🎬").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Edição Vídeo").assertIsDisplayed()
         composeTestRule.onNodeWithText("Edição Vídeo").assertDoesNotExist()
 
@@ -278,12 +283,21 @@ class ExampleRobolectricTest {
             br.com.smarttarget.android.airdeck.domain.ReconnectionState.Idle,
             br.com.smarttarget.android.airdeck.domain.BluetoothReconnectionBridge.state.value
         )
-        // Verify SettingsSheet language combo with BR/US flag SVGs, live en-US switch, and keyboard layout labels
+        // Verify SettingsSheet language + keyboard layout card with BR/US flag SVGs, combo dropdown, and mouse button position setting
         composeTestRule.onNodeWithTag("settings_button").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("settings_language_card").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("selected_language_flag", useUnmergedTree = true).assertIsDisplayed()
-        composeTestRule.onNodeWithTag("language_combo_button").performClick()
+        composeTestRule.onNodeWithTag("selected_keyboard_layout_flag", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("keyboard_layout_combo_button").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("layout_flag_abnt2", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("layout_flag_us_intl", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Português (ABNT2)").assertCountEquals(2)
+        composeTestRule.onNodeWithText("Inglês (Internacional)").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("layout_abnt2").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("language_combo_button").performScrollTo().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("flag_pt_br", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("flag_en_us", useUnmergedTree = true).assertIsDisplayed()
@@ -291,15 +305,22 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Language").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Keyboard Layout").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Portuguese").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("International").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Portuguese (ABNT2)").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("keyboard_layout_combo_button").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("English (International)").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("layout_abnt2").performClick()
+        composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("language_combo_button").performScrollTo().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("language_option_pt_br").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Layout do Teclado").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Português").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Internacional").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Português (ABNT2)").assertIsDisplayed()
+
+        // Configure mouse buttons position to Abaixo and verify mouse_silhouette_bar moves flush below trackpad
+        composeTestRule.onNodeWithTag("mouse_buttons_pos_bottom").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
 
         // Open Custom Gesture Profile Editor, verify Salvar / Cancelar, map swipe gesture to navigation action, and save
         composeTestRule.onNodeWithTag("open_gesture_editor_button").performScrollTo().performClick()
@@ -307,6 +328,10 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithText("Perfis de Gestos").assertIsDisplayed()
         composeTestRule.onNodeWithTag("cancel_gestures_button").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("save_gestures_button").performScrollTo().assertIsDisplayed()
+        val cancelGesturesBounds = composeTestRule.onNodeWithTag("cancel_gestures_button").fetchSemanticsNode().boundsInRoot
+        val saveGesturesBounds = composeTestRule.onNodeWithTag("save_gestures_button").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(kotlin.math.abs(cancelGesturesBounds.width - saveGesturesBounds.width) <= 1f)
+        org.junit.Assert.assertTrue(kotlin.math.abs(cancelGesturesBounds.height - saveGesturesBounds.height) <= 1f)
         composeTestRule.onNodeWithText("Salvar").assertIsDisplayed()
         composeTestRule.onNodeWithText("Salvar Gestos").assertDoesNotExist()
         composeTestRule.onNodeWithTag("gesture_pattern_three_finger_left").performScrollTo().performClick()
@@ -316,6 +341,10 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("save_gestures_button").performScrollTo().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Perfis de Gestos").assertDoesNotExist()
+        val bottomMouseBarBounds = composeTestRule.onNodeWithTag("mouse_silhouette_bar").fetchSemanticsNode().boundsInRoot
+        val bottomTrackpadBounds = composeTestRule.onNodeWithTag("trackpad_surface").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(bottomTrackpadBounds.bottom < bottomMouseBarBounds.bottom)
+        org.junit.Assert.assertTrue(kotlin.math.abs(bottomTrackpadBounds.bottom - bottomMouseBarBounds.top) <= 1f)
 
         // Verify Ajuda icon button beside Ajustes opens PT/EN README with Mermaid diagram support
         composeTestRule.onNodeWithTag("help_button").assertIsDisplayed()

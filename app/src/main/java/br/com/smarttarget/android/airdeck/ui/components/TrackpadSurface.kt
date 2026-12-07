@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import br.com.smarttarget.android.airdeck.R
+import br.com.smarttarget.android.airdeck.domain.MouseButtonsPosition
 import br.com.smarttarget.android.airdeck.domain.NavigationAction
 import br.com.smarttarget.android.airdeck.domain.SwipeGesturePattern
 import br.com.smarttarget.android.airdeck.ui.TouchGestureEvent
@@ -62,7 +63,8 @@ fun TrackpadSurface(
     isRightPressed: Boolean,
     activeSwipeGestures: Map<SwipeGesturePattern, NavigationAction> = emptyMap(),
     onTouchGesture: (TouchGestureEvent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    mouseButtonsPosition: MouseButtonsPosition = MouseButtonsPosition.TOP
 ) {
     val activeTouches = remember { mutableStateListOf<Offset>() }
     var lastTapTime by remember { mutableStateOf(0L) }
@@ -70,19 +72,24 @@ fun TrackpadSurface(
     val primaryColor = MaterialTheme.colorScheme.primary
     val secondaryColor = MaterialTheme.colorScheme.secondary
     val outlineColor = if (isDragLocked) primaryColor else MaterialTheme.colorScheme.outline
-    val trackpadShape = if (showMouseButtons) {
-        RoundedCornerShape(
+    val trackpadShape = when {
+        !showMouseButtons -> RoundedCornerShape(22.dp)
+        mouseButtonsPosition == MouseButtonsPosition.TOP -> RoundedCornerShape(
             topStart = 0.dp,
             topEnd = 0.dp,
             bottomStart = 22.dp,
             bottomEnd = 22.dp
         )
-    } else {
-        RoundedCornerShape(22.dp)
+        else -> RoundedCornerShape(
+            topStart = 22.dp,
+            topEnd = 22.dp,
+            bottomStart = 0.dp,
+            bottomEnd = 0.dp
+        )
     }
 
     Column(modifier = modifier) {
-        if (showMouseButtons) {
+        if (showMouseButtons && mouseButtonsPosition == MouseButtonsPosition.TOP) {
             MouseSilhouetteBar(
                 swapMouseButtons = swapMouseButtons,
                 animationsEnabled = animationsEnabled,
@@ -90,7 +97,8 @@ fun TrackpadSurface(
                 isLeftPressed = isLeftPressed,
                 isMiddlePressed = isMiddlePressed,
                 isRightPressed = isRightPressed,
-                onTouchGesture = onTouchGesture
+                onTouchGesture = onTouchGesture,
+                position = MouseButtonsPosition.TOP
             )
         }
 
@@ -318,6 +326,19 @@ fun TrackpadSurface(
                     }
                 }
             }
+        }
+
+        if (showMouseButtons && mouseButtonsPosition == MouseButtonsPosition.BOTTOM) {
+            MouseSilhouetteBar(
+                swapMouseButtons = swapMouseButtons,
+                animationsEnabled = animationsEnabled,
+                isDragLocked = isDragLocked,
+                isLeftPressed = isLeftPressed,
+                isMiddlePressed = isMiddlePressed,
+                isRightPressed = isRightPressed,
+                onTouchGesture = onTouchGesture,
+                position = MouseButtonsPosition.BOTTOM
+            )
         }
     }
 }

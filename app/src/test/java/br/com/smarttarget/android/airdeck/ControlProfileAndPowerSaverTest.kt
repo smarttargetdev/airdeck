@@ -4,6 +4,7 @@ import android.hardware.SensorManager
 import br.com.smarttarget.android.airdeck.domain.AppLanguage
 import br.com.smarttarget.android.airdeck.domain.ControlProfile
 import br.com.smarttarget.android.airdeck.domain.ControlProfileCodec
+import br.com.smarttarget.android.airdeck.domain.MouseButtonsPosition
 import br.com.smarttarget.android.airdeck.domain.NavigationAction
 import br.com.smarttarget.android.airdeck.domain.PointerDeltaAccumulator
 import br.com.smarttarget.android.airdeck.domain.PowerSaverPolicy
@@ -31,13 +32,17 @@ class ControlProfileAndPowerSaverTest {
             id = "emoji_profile",
             name = "Cinema",
             iconType = ProfileIconType.MEDIA,
-            iconEmoji = "🎬"
+            iconEmoji = "🎬",
+            iconKey = "film",
+            mouseButtonsPosition = MouseButtonsPosition.BOTTOM
         )
         assertTrue(original.first().swipeGestures.isNotEmpty())
         val encoded = ControlProfileCodec.encodeList(original)
         val decoded = ControlProfileCodec.decodeList(encoded)
         assertEquals(original, decoded)
         assertEquals("🎬", decoded.last().iconEmoji)
+        assertEquals("film", decoded.last().iconKey)
+        assertEquals(MouseButtonsPosition.BOTTOM, decoded.last().mouseButtonsPosition)
     }
 
     @Test
@@ -126,9 +131,10 @@ class ControlProfileAndPowerSaverTest {
         assertEquals("General", presets[0].localizedName(AppLanguage.EN_US))
         assertEquals("Gaming", presets[1].localizedName(AppLanguage.EN_US))
 
-        assertEquals("Português", KeyboardLayout.ABNT2.localizedLabel(AppLanguage.PT_BR))
-        assertEquals("Portuguese", KeyboardLayout.ABNT2.localizedLabel(AppLanguage.EN_US))
-        assertEquals("International", KeyboardLayout.US_INTL.localizedLabel(AppLanguage.EN_US))
+        assertEquals("Português (ABNT2)", KeyboardLayout.ABNT2.localizedLabel(AppLanguage.PT_BR))
+        assertEquals("Inglês (Internacional)", KeyboardLayout.US_INTL.localizedLabel(AppLanguage.PT_BR))
+        assertEquals("Portuguese (ABNT2)", KeyboardLayout.ABNT2.localizedLabel(AppLanguage.EN_US))
+        assertEquals("English (International)", KeyboardLayout.US_INTL.localizedLabel(AppLanguage.EN_US))
 
         assertEquals("Close Tab (Ctrl + W)", NavigationAction.CLOSE_TAB.localizedLabel(AppLanguage.EN_US))
         assertEquals("Copy", HidKeyMapper.shortcutPresets.first().localizedTitle(AppLanguage.EN_US))

@@ -1,8 +1,8 @@
 package br.com.smarttarget.android.airdeck.hid
 
-enum class KeyboardLayout(val label: String) {
-    ABNT2("Português"),
-    US_INTL("Internacional")
+enum class KeyboardLayout(val label: String, val flagAssetUrl: String) {
+    ABNT2("Português (ABNT2)", "file:///android_asset/flags/BR.svg"),
+    US_INTL("Inglês (Internacional)", "file:///android_asset/flags/US.svg")
 }
 
 data class HidKeyStroke(

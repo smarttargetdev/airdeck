@@ -10,6 +10,7 @@ import br.com.smarttarget.android.airdeck.domain.AppLanguage
 import br.com.smarttarget.android.airdeck.domain.BluetoothReconnectionBridge
 import br.com.smarttarget.android.airdeck.domain.ControlProfile
 import br.com.smarttarget.android.airdeck.domain.LocalizedDomainText
+import br.com.smarttarget.android.airdeck.domain.MouseButtonsPosition
 import br.com.smarttarget.android.airdeck.domain.PowerSaverPolicy
 import br.com.smarttarget.android.airdeck.domain.ProfileOperations
 import br.com.smarttarget.android.airdeck.domain.ProfilePresets
@@ -463,6 +464,8 @@ class RemoteControlViewModel(
     fun updateTwoFingerRightClick(enabled: Boolean) = mutateActiveProfile { it.copy(twoFingerRightClick = enabled) }
     fun updateHapticFeedback(enabled: Boolean) = mutateActiveProfile { it.copy(hapticFeedback = enabled) }
     fun updateShowMouseButtons(enabled: Boolean) = mutateActiveProfile { it.copy(showMouseButtons = enabled) }
+    fun updateMouseButtonsPosition(position: MouseButtonsPosition) =
+        mutateActiveProfile { it.copy(mouseButtonsPosition = position) }
     fun updateSwapMouseButtons(enabled: Boolean) = mutateActiveProfile { it.copy(swapMouseButtons = enabled) }
     fun updateKeyboardLayout(layout: KeyboardLayout) = mutateActiveProfile { it.copy(keyboardLayout = layout) }
 

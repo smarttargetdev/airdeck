@@ -193,8 +193,8 @@ fun CustomActionButton.localizedLabel(lang: AppLanguage): String {
 fun KeyboardLayout.localizedLabel(lang: AppLanguage): String = when (lang) {
     AppLanguage.PT_BR -> label
     AppLanguage.EN_US -> when (this) {
-        KeyboardLayout.ABNT2 -> "Portuguese"
-        KeyboardLayout.US_INTL -> "International"
+        KeyboardLayout.ABNT2 -> "Portuguese (ABNT2)"
+        KeyboardLayout.US_INTL -> "English (International)"
     }
 }
 
