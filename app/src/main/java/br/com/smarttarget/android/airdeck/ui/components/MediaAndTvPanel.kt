@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -85,17 +86,24 @@ fun MediaAndTvPanel(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = modifier.fillMaxSize()
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("media_and_tv_panel")
+        ) {
             val compact = maxHeight < 360.dp
             val dpadBtnSize = if (compact) 48.dp else 56.dp
             val okSize = if (compact) 56.dp else 72.dp
+            val minPanelHeight = maxHeight
+            val minSectionGap = if (compact) 10.dp else 16.dp
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .heightIn(min = minPanelHeight)
                     .padding(if (compact) 12.dp else 16.dp),
-                verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 16.dp, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Row(
@@ -138,6 +146,7 @@ fun MediaAndTvPanel(
                 }
 
                 Column(
+                    modifier = Modifier.padding(vertical = minSectionGap),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp)
                 ) {

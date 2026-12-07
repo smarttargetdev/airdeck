@@ -77,13 +77,29 @@ fun AirMousePanel(
     )
 
     Column(modifier = modifier.fillMaxSize()) {
+        MouseSilhouetteBar(
+            swapMouseButtons = swapMouseButtons,
+            animationsEnabled = animationsEnabled,
+            isDragLocked = isDragLocked,
+            isLeftPressed = isLeftPressed,
+            isMiddlePressed = isMiddlePressed,
+            isRightPressed = isRightPressed,
+            onTouchGesture = onTouchGesture
+        )
+
         Surface(
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(
+                topStart = 0.dp,
+                topEnd = 0.dp,
+                bottomStart = 22.dp,
+                bottomEnd = 22.dp
+            ),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(if (isStreaming) 1.5.dp else 1.dp, activeColor),
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                .testTag("air_mouse_surface")
         ) {
             if (!isAvailable) {
                 Column(
@@ -254,17 +270,5 @@ fun AirMousePanel(
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        MouseSilhouetteBar(
-            swapMouseButtons = swapMouseButtons,
-            animationsEnabled = animationsEnabled,
-            isDragLocked = isDragLocked,
-            isLeftPressed = isLeftPressed,
-            isMiddlePressed = isMiddlePressed,
-            isRightPressed = isRightPressed,
-            onTouchGesture = onTouchGesture
-        )
     }
 }

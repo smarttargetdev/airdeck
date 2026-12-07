@@ -107,6 +107,10 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithText("1 dedo: mover ou clicar").assertIsDisplayed()
         composeTestRule.onNodeWithText("2 dedos: rolar ou ampliar").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mouse_silhouette_bar").assertIsDisplayed()
+        val trackpadMouseBarBounds = composeTestRule.onNodeWithTag("mouse_silhouette_bar").fetchSemanticsNode().boundsInRoot
+        val trackpadSurfaceBounds = composeTestRule.onNodeWithTag("trackpad_surface").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(trackpadMouseBarBounds.top < trackpadSurfaceBounds.top)
+        org.junit.Assert.assertTrue(kotlin.math.abs(trackpadMouseBarBounds.bottom - trackpadSurfaceBounds.top) <= 1f)
         composeTestRule.onNodeWithTag("mouse_left_button").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mouse_middle_button").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mouse_right_button").assertIsDisplayed()
@@ -119,10 +123,15 @@ class ExampleRobolectricTest {
         composeTestRule.mainClock.advanceTimeBy(2000L)
         composeTestRule.waitForIdle()
 
-        // Switch to Air Mouse mode and verify it uses the same mouse silhouette style with left, scroller, and right buttons
+        // Switch to Air Mouse mode and verify it uses the same mouse silhouette style flush above gyroscope surface
         composeTestRule.onNodeWithTag("mode_air").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("mouse_silhouette_bar").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("air_mouse_surface").assertIsDisplayed()
+        val airMouseBarBounds = composeTestRule.onNodeWithTag("mouse_silhouette_bar").fetchSemanticsNode().boundsInRoot
+        val airSurfaceBounds = composeTestRule.onNodeWithTag("air_mouse_surface").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(airMouseBarBounds.top < airSurfaceBounds.top)
+        org.junit.Assert.assertTrue(kotlin.math.abs(airMouseBarBounds.bottom - airSurfaceBounds.top) <= 1f)
         composeTestRule.onNodeWithTag("mouse_left_button").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mouse_middle_button").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mouse_right_button").assertIsDisplayed()
@@ -135,6 +144,7 @@ class ExampleRobolectricTest {
         // Switch to TV profile -> switches to Media & TV D-Pad automatically
         composeTestRule.onNodeWithTag("profile_chip_preset_tv").performScrollTo().performClick()
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("media_and_tv_panel").assertIsDisplayed()
         composeTestRule.onNodeWithTag("dpad_ok").assertIsDisplayed()
         composeTestRule.onNodeWithTag("media_back_button").assertIsDisplayed()
         composeTestRule.onNodeWithTag("media_home_button").assertIsDisplayed()
@@ -142,6 +152,17 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("media_vol_down").assertIsDisplayed()
         composeTestRule.onNodeWithTag("media_mute").assertIsDisplayed()
         composeTestRule.onNodeWithTag("media_vol_up").assertIsDisplayed()
+        val mediaPanelBounds = composeTestRule.onNodeWithTag("media_and_tv_panel").fetchSemanticsNode().boundsInRoot
+        val backBounds = composeTestRule.onNodeWithTag("media_back_button").fetchSemanticsNode().boundsInRoot
+        val dpadUpBounds = composeTestRule.onNodeWithTag("dpad_up").fetchSemanticsNode().boundsInRoot
+        val dpadDownBounds = composeTestRule.onNodeWithTag("dpad_down").fetchSemanticsNode().boundsInRoot
+        val prevBounds = composeTestRule.onNodeWithTag("media_prev_button").fetchSemanticsNode().boundsInRoot
+        val volDownBounds = composeTestRule.onNodeWithTag("media_vol_down").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(backBounds.top - mediaPanelBounds.top <= 40f)
+        org.junit.Assert.assertTrue(mediaPanelBounds.bottom - volDownBounds.bottom <= 40f)
+        val topGap = dpadUpBounds.top - backBounds.bottom
+        val bottomGap = prevBounds.top - dpadDownBounds.bottom
+        org.junit.Assert.assertTrue(kotlin.math.abs(topGap - bottomGap) <= 4f)
         composeTestRule.onNodeWithContentDescription("Voltar").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Início").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Buscar").assertIsDisplayed()
@@ -178,8 +199,31 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Modo ECO ativo • Animações e brilhos desativados").assertIsDisplayed()
 
+        // Verify Novo and Editar profile buttons are aligned, icon-only, and display text in tooltips
+        composeTestRule.onNodeWithTag("create_profile_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("edit_active_profile_button").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Novo").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Editar").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Novo").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Editar").assertDoesNotExist()
+        val createProfileBounds = composeTestRule.onNodeWithTag("create_profile_button").fetchSemanticsNode().boundsInRoot
+        val editProfileBounds = composeTestRule.onNodeWithTag("edit_active_profile_button").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(kotlin.math.abs(createProfileBounds.top - editProfileBounds.top) <= 1f)
+        org.junit.Assert.assertTrue(kotlin.math.abs(createProfileBounds.bottom - editProfileBounds.bottom) <= 1f)
+        org.junit.Assert.assertTrue(createProfileBounds.right <= editProfileBounds.left + 1f)
+        composeTestRule.onNodeWithTag("create_profile_button").performTouchInput { longClick() }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Novo").assertIsDisplayed()
+        composeTestRule.mainClock.advanceTimeBy(2000L)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("edit_active_profile_button").performTouchInput { longClick() }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Editar").assertIsDisplayed()
+        composeTestRule.mainClock.advanceTimeBy(2000L)
+        composeTestRule.waitForIdle()
+
         // Open New Profile Editor, select a font emoji icon, verify Salvar / Cancelar labels, and save
-        composeTestRule.onNodeWithTag("create_profile_button").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("create_profile_button").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("profile_name_input").performTextReplacement("Edição Vídeo")
         composeTestRule.onNodeWithTag("profile_emoji_picker").performScrollTo().assertIsDisplayed()

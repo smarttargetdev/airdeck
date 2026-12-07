@@ -70,13 +70,35 @@ fun TrackpadSurface(
     val primaryColor = MaterialTheme.colorScheme.primary
     val secondaryColor = MaterialTheme.colorScheme.secondary
     val outlineColor = if (isDragLocked) primaryColor else MaterialTheme.colorScheme.outline
+    val trackpadShape = if (showMouseButtons) {
+        RoundedCornerShape(
+            topStart = 0.dp,
+            topEnd = 0.dp,
+            bottomStart = 22.dp,
+            bottomEnd = 22.dp
+        )
+    } else {
+        RoundedCornerShape(22.dp)
+    }
 
     Column(modifier = modifier) {
+        if (showMouseButtons) {
+            MouseSilhouetteBar(
+                swapMouseButtons = swapMouseButtons,
+                animationsEnabled = animationsEnabled,
+                isDragLocked = isDragLocked,
+                isLeftPressed = isLeftPressed,
+                isMiddlePressed = isMiddlePressed,
+                isRightPressed = isRightPressed,
+                onTouchGesture = onTouchGesture
+            )
+        }
+
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
+                .clip(trackpadShape)
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
@@ -88,7 +110,7 @@ fun TrackpadSurface(
                 .border(
                     width = if (isDragLocked) 1.5.dp else 1.dp,
                     color = outlineColor,
-                    shape = RoundedCornerShape(22.dp)
+                    shape = trackpadShape
                 )
                 .pointerInput(tapToClick, twoFingerRightClick, hapticEnabled, animationsEnabled, activeSwipeGestures) {
                     awaitEachGesture {
@@ -296,20 +318,6 @@ fun TrackpadSurface(
                     }
                 }
             }
-        }
-
-        if (showMouseButtons) {
-            Spacer(modifier = Modifier.height(10.dp))
-
-            MouseSilhouetteBar(
-                swapMouseButtons = swapMouseButtons,
-                animationsEnabled = animationsEnabled,
-                isDragLocked = isDragLocked,
-                isLeftPressed = isLeftPressed,
-                isMiddlePressed = isMiddlePressed,
-                isRightPressed = isRightPressed,
-                onTouchGesture = onTouchGesture
-            )
         }
     }
 }

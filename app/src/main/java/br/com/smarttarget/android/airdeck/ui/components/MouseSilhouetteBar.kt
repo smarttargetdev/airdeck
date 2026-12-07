@@ -31,8 +31,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
@@ -65,19 +70,60 @@ fun MouseSilhouetteBar(
     } else {
         appString(R.string.mouse_right_tooltip)
     }
+    val barShape = RoundedCornerShape(
+        topStart = 22.dp,
+        topEnd = 22.dp,
+        bottomStart = 0.dp,
+        bottomEnd = 0.dp
+    )
+    val outlineColor = MaterialTheme.colorScheme.outline
 
     Surface(
-        shape = RoundedCornerShape(
-            topStart = 28.dp,
-            topEnd = 28.dp,
-            bottomStart = 18.dp,
-            bottomEnd = 18.dp
-        ),
+        shape = barShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp)
+            .clip(barShape)
+            .drawWithContent {
+                drawContent()
+                val strokePx = 1.dp.toPx()
+                val half = strokePx / 2f
+                val cornerRadius = (22.dp.toPx() - half).coerceAtLeast(0f)
+                val borderPath = Path().apply {
+                    moveTo(half, size.height)
+                    lineTo(half, half + cornerRadius)
+                    arcTo(
+                        rect = Rect(
+                            left = half,
+                            top = half,
+                            right = half + 2f * cornerRadius,
+                            bottom = half + 2f * cornerRadius
+                        ),
+                        startAngleDegrees = 180f,
+                        sweepAngleDegrees = 90f,
+                        forceMoveTo = false
+                    )
+                    lineTo(size.width - half - cornerRadius, half)
+                    arcTo(
+                        rect = Rect(
+                            left = size.width - half - 2f * cornerRadius,
+                            top = half,
+                            right = size.width - half,
+                            bottom = half + 2f * cornerRadius
+                        ),
+                        startAngleDegrees = 270f,
+                        sweepAngleDegrees = 90f,
+                        forceMoveTo = false
+                    )
+                    lineTo(size.width - half, size.height)
+                }
+                drawPath(
+                    path = borderPath,
+                    color = outlineColor,
+                    style = Stroke(width = strokePx)
+                )
+            }
             .testTag("mouse_silhouette_bar")
     ) {
         Row(
@@ -96,7 +142,7 @@ fun MouseSilhouetteBar(
                     animationsEnabled = animationsEnabled,
                     iconWidth = 54.dp,
                     iconHeight = 34.dp,
-                    zoneShape = RoundedCornerShape(topStart = 27.dp, bottomStart = 17.dp),
+                    zoneShape = RoundedCornerShape(topStart = 21.dp),
                     zoneTag = "mouse_left_button",
                     onPressChange = { pressed ->
                         onTouchGesture(
@@ -161,7 +207,7 @@ fun MouseSilhouetteBar(
                     animationsEnabled = animationsEnabled,
                     iconWidth = 54.dp,
                     iconHeight = 34.dp,
-                    zoneShape = RoundedCornerShape(topEnd = 27.dp, bottomEnd = 17.dp),
+                    zoneShape = RoundedCornerShape(topEnd = 21.dp),
                     zoneTag = "mouse_right_button",
                     onPressChange = { pressed ->
                         onTouchGesture(
